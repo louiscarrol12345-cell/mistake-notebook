@@ -1,16 +1,17 @@
 {
-  "name": "Mistake Notebook",
+  "name": "Mistake Notebook PWA",
   "short_name": "Mistakes",
-  "description": "Offline photo mistake notebook with subject, chapter, and error-type filters.",
-  "start_url": "./",
+  "description": "Offline-first Mistake Notebook with Flashcard Review Mode for active recall.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "./icon.svg",
-      "sizes": "192x192 512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }

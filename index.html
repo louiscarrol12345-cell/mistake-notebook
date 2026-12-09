@@ -3,588 +3,789 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f1115" />
-  <title>Mistake Notebook</title>
+  <meta name="theme-color" content="#0d0f14" />
+  <title>Mistake Notebook PWA</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #171a21;
-      --input: #202530;
-      --border: #2c3342;
-      --text: #eef1f7;
-      --muted: #9aa4b8;
-      --accent: #e63946;
-      --accent-hover: #f24c58;
-      --success: #2ec4b6;
-      --tag-bg: rgba(124, 152, 255, 0.14);
-      --tag-text: #9db6ff;
+      --bg: #0d0f14;
+      --surface: #141821;
+      --surface-2: #1b212e;
+      --border: #262c3a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #dc2626;
+      --accent-hover: #ef4444;
+      --green: #16a34a;
+      --amber: #f59e0b;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 20px;
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-    }
+    .hidden { display: none !important; }
 
     header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 15, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding-bottom: 18px;
-      margin-bottom: 22px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
     }
 
-    header h1 {
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .status-pill {
-      font-size: 0.75rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--success);
-      background: rgba(46, 196, 182, 0.1);
-    }
-
-    .status-pill.offline {
-      color: #ffb703;
-      background: rgba(255, 183, 3, 0.12);
-    }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .brand small { display: block; font-size: 0.74rem; color: var(--muted); }
 
     .header-actions {
       display: flex;
       gap: 8px;
-      align-items: center;
       flex-wrap: wrap;
     }
 
-    .stats {
-      font-size: 0.85rem;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    button, .btn-label {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--input);
+    .btn {
+      background: var(--surface-2);
       color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    button:hover, .btn-label:hover {
-      border-color: var(--muted);
-    }
-
-    .btn-install {
-      background: rgba(46, 196, 182, 0.16);
-      border-color: var(--success);
-      color: var(--success);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      width: 100%;
-      padding: 11px;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
       font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:hover { background: #242b3b; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
     }
 
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .layout {
+    .stats-bar {
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 24px;
-      align-items: start;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
-    @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
     }
+    .stat-label { font-size: 0.76rem; color: var(--muted); }
+    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
 
     .panel {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
+      padding: 16px;
+      margin-bottom: 18px;
     }
 
-    .panel h2 {
-      font-size: 1.05rem;
-      margin-bottom: 16px;
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .field {
-      margin-bottom: 14px;
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
     }
 
     label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     input[type="text"], select, textarea {
       width: 100%;
-      background: var(--input);
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       font-family: inherit;
     }
-
+    textarea { resize: vertical; min-height: 82px; }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
     }
 
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-    }
-
-    /* Mistake-type tag selector */
     .tag-picker {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
+      margin-top: 6px;
     }
 
     .tag-option {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 999px;
-      background: var(--input);
+      background: var(--bg);
       border: 1px solid var(--border);
       color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
     }
-
-    .tag-option.active {
-      background: rgba(230, 57, 70, 0.2);
+    .tag-option.selected {
+      background: rgba(239, 68, 68, 0.16);
       border-color: var(--accent);
-      color: #fff;
+      color: #fca5a5;
     }
 
-    .photo-box {
-      border: 1.5px dashed var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      background: var(--input);
+    .photo-uploads {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
 
-    .photo-box input[type="file"] {
-      width: 100%;
-      font-size: 0.85rem;
-      color: var(--muted);
+    .upload-box {
+      background: var(--bg);
+      border: 1px dashed #3a4256;
+      border-radius: 12px;
+      padding: 12px;
     }
 
-    #previewWrap {
-      margin-top: 10px;
-      display: none;
-    }
-
-    #previewImg {
+    .upload-preview {
       max-width: 100%;
-      max-height: 180px;
+      max-height: 150px;
       border-radius: 8px;
+      margin-top: 8px;
       object-fit: contain;
       display: block;
-      margin: 0 auto 8px;
     }
 
-    .filters {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
       gap: 10px;
+      align-items: center;
       margin-bottom: 16px;
     }
-
-    @media (max-width: 720px) {
-      .filters { grid-template-columns: 1fr 1fr; }
-      #searchInput { grid-column: 1 / -1; }
+    .toolbar input, .toolbar select {
+      width: auto;
+      flex: 1 1 150px;
     }
 
-    .cards {
+    .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
     }
 
-    .card {
-      background: var(--card);
+    .mistake-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
-
-    .card.revised {
-      opacity: 0.72;
-      border-color: rgba(46, 196, 182, 0.45);
-    }
+    .mistake-card.revised { border-color: rgba(34, 197, 94, 0.45); }
 
     .card-img {
       width: 100%;
       height: 185px;
       object-fit: cover;
-      background: #0b0d11;
+      background: #0a0c10;
       cursor: zoom-in;
       border-bottom: 1px solid var(--border);
     }
 
     .card-body {
-      padding: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       flex: 1;
     }
 
-    .meta {
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.78rem;
     }
 
     .badge {
-      background: rgba(230, 57, 70, 0.16);
-      color: #ff7b85;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      font-size: 0.72rem;
+      font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
-      font-weight: 600;
     }
 
-    .date {
-      color: var(--muted);
-    }
-
-    .chapter {
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .card-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .card-tag {
-      font-size: 0.74rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--tag-bg);
-      color: var(--tag-text);
-      border: 1px solid rgba(157, 182, 255, 0.22);
-    }
-
-    .desc {
-      font-size: 0.9rem;
-      color: #d6dce8;
+    .chapter-title { font-weight: 700; font-size: 0.96rem; margin: 0; }
+    .card-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.45;
       white-space: pre-wrap;
-      word-break: break-word;
-      flex: 1;
     }
 
     .card-actions {
       display: flex;
       gap: 8px;
-      margin-top: 8px;
-      padding-top: 10px;
+      margin-top: auto;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
     }
+    .card-actions button { flex: 1; justify-content: center; padding: 7px 10px; font-size: 0.8rem; }
+    .btn-revised { background: rgba(22, 163, 74, 0.2); border-color: #16a34a; color: #86efac; }
+    .btn-danger { background: rgba(220, 38, 38, 0.14); border-color: rgba(220, 38, 38, 0.35); color: #fca5a5; flex: 0 0 auto !important; }
 
-    .card-actions button {
-      flex: 1;
-      padding: 7px 10px;
-      font-size: 0.82rem;
-    }
-
-    .btn-done {
-      border-color: rgba(46, 196, 182, 0.5);
-      color: var(--success);
-    }
-
-    .btn-del {
-      color: #ff7b85;
-    }
-
-    .empty {
-      background: var(--card);
+    .empty-state {
+      text-align: center;
+      padding: 42px 16px;
+      color: var(--muted);
+      background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: 14px;
-      padding: 42px 20px;
-      text-align: center;
-      color: var(--muted);
     }
 
-    .lightbox {
+    /* Flashcard Mode Styles */
+    .fc-trigger-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.35);
+    }
+    .fc-trigger-btn:hover { background: var(--accent-hover); }
+
+    .fc-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      display: none;
-      align-items: center;
+      background: rgba(9, 11, 16, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: flex;
       justify-content: center;
-      padding: 20px;
-      z-index: 999;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .fc-container {
+      background: #141821;
+      color: #f1f5f9;
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      border-radius: 16px;
+      border: 1px solid #262c3a;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .fc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #10131a;
+      border-bottom: 1px solid #262c3a;
+    }
+
+    .fc-counter { font-weight: 700; font-size: 0.95rem; color: #e2e8f0; }
+    .fc-header-actions { display: flex; gap: 8px; }
+
+    .fc-icon-btn {
+      background: #1f2533;
+      border: 1px solid #2f374a;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #e2e8f0;
+    }
+    .fc-close-btn { background: rgba(220, 38, 38, 0.16); color: #f87171; border-color: rgba(220, 38, 38, 0.35); }
+
+    .fc-card {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .fc-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fc-badge {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .fc-chapter { font-size: 0.92rem; font-weight: 600; color: #cbd5e1; }
+
+    .fc-image-wrap {
+      background: #0b0d12;
+      border: 1px solid #262c3a;
+      border-radius: 12px;
+      overflow: hidden;
+      text-align: center;
+      cursor: zoom-in;
+    }
+    .fc-image-wrap img {
+      max-width: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .fc-zoom-hint {
+      display: block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      padding: 5px;
+      background: #10131a;
+      border-top: 1px solid #1f2533;
+    }
+
+    .fc-reveal-box {
+      width: 100%;
+      padding: 26px 16px;
+      border: 2px dashed #3b455b;
+      border-radius: 12px;
+      background: #10131a;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .fc-reveal-box:hover { background: #181d29; border-color: #ef4444; }
+    .fc-reveal-title { font-weight: 700; font-size: 1rem; color: #f8fafc; }
+    .fc-reveal-sub { font-size: 0.82rem; color: #94a3b8; }
+
+    .fc-answer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fcFadeIn 0.2s ease-out;
+    }
+    @keyframes fcFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fc-tag-pill {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .fc-note-box {
+      background: rgba(22, 163, 74, 0.12);
+      border-left: 4px solid #22c55e;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .fc-note-box p { margin: 6px 0 0; white-space: pre-wrap; }
+
+    .fc-solution-wrap {
+      background: #10131a;
+      border: 1px solid #262c3a;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .fc-solution-wrap img {
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 8px;
+      margin: 8px auto 0;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .fc-footer {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #10131a;
+      border-top: 1px solid #262c3a;
+    }
+
+    .fc-nav-btn, .fc-revise-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid #2f374a;
+      background: #1b212e;
+      color: #f1f5f9;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .fc-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .fc-next-btn { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .fc-revise-btn.is-revised { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+
+    .fc-zoom-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 10000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
       cursor: zoom-out;
     }
-
-    .lightbox.open { display: flex; }
-
-    .lightbox img {
-      max-width: 95vw;
-      max-height: 92vh;
-      border-radius: 10px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    .fc-zoom-overlay img {
+      max-width: 100%;
+      max-height: 95vh;
+      object-fit: contain;
     }
-
-    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="title-group">
-        <h1>Mistake Notebook</h1>
-        <span class="status-pill" id="netStatus">Online</span>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="Icon" />
+        <div>
+          <h1>Mistake Notebook</h1>
+          <small>Offline PWA &bull; Active Recall Edition</small>
+        </div>
       </div>
       <div class="header-actions">
-        <span class="stats" id="statsText">0 mistakes</span>
-        <button type="button" id="installBtn" class="btn-install hidden">Install App</button>
-        <button type="button" id="exportBtn">Export Backup</button>
-        <label class="btn-label" for="importFile">Import Backup</label>
-        <input type="file" id="importFile" accept=".json" class="hidden" />
+        <button class="fc-trigger-btn" onclick="openFlashcardMode()">&#9889; Flashcard Review</button>
+        <button class="btn" onclick="exportBackup()">&#11015;&#65039; Backup</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()">&#11014;&#65039; Import</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
       </div>
-    </header>
+    </div>
+  </header>
 
-    <div class="layout">
-      <!-- Add Mistake Form -->
-      <form class="panel" id="mistakeForm">
-        <h2>Log a New Mistake</h2>
+  <main>
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Total Logged</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unrevised</div>
+        <div class="stat-value" id="statUnrevised" style="color: #f87171;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Revised</div>
+        <div class="stat-value" id="statRevised" style="color: #4ade80;">0</div>
+      </div>
+    </section>
 
-        <div class="field">
-          <label for="subject">Subject</label>
-          <select id="subject" required>
-            <option value="Physics">Physics</option>
-            <option value="Chemistry">Chemistry</option>
-            <option value="Mathematics">Mathematics</option>
-            <option value="Biology">Biology</option>
-            <option value="Custom">Other (Custom)</option>
-          </select>
-        </div>
-
-        <div class="field hidden" id="customSubjectWrap">
-          <label for="customSubject">Custom Subject Name</label>
-          <input type="text" id="customSubject" placeholder="e.g., Computer Science" />
-        </div>
-
-        <div class="field">
-          <label for="chapter">Chapter</label>
-          <input type="text" id="chapter" list="chapterList" placeholder="e.g., Rotational Motion" required />
-          <datalist id="chapterList"></datalist>
-        </div>
-
-        <div class="field">
-          <label>Mistake Type (select one or more)</label>
-          <div class="tag-picker" id="tagPicker"></div>
-        </div>
-
-        <div class="field">
-          <label for="photoInput">Error Photo (Question / Solution)</label>
-          <div class="photo-box">
-            <input type="file" id="photoInput" accept="image/*" />
-            <div id="previewWrap">
-              <img id="previewImg" alt="Selected mistake preview" />
-              <button type="button" id="clearPhotoBtn">Remove Photo</button>
-            </div>
+    <!-- Add New Mistake Form -->
+    <section class="panel">
+      <h2 class="panel-title">
+        <span>+ Log a New Mistake</span>
+        <button class="btn" type="button" onclick="toggleForm()">Hide / Show</button>
+      </h2>
+      <form id="mistakeForm" onsubmit="saveMistake(event)">
+        <div class="form-grid">
+          <div>
+            <label for="subjectInput">Subject</label>
+            <select id="subjectInput" required>
+              <option value="Physics">Physics</option>
+              <option value="Physical Chemistry">Physical Chemistry</option>
+              <option value="Inorganic Chemistry">Inorganic Chemistry</option>
+              <option value="Organic Chemistry">Organic Chemistry</option>
+              <option value="Mathematics">Mathematics</option>
+            </select>
+          </div>
+          <div>
+            <label for="chapterInput">Chapter</label>
+            <input type="text" id="chapterInput" placeholder="e.g., Rotational Motion, Chemical Bonding" required />
           </div>
         </div>
 
-        <div class="field">
-          <label for="description">Mistake Description &amp; Correct Concept</label>
-          <textarea id="description" placeholder="What went wrong? Write the exact mistake and how to avoid it next time..." required></textarea>
+        <div style="margin-top: 12px;">
+          <label>Mistake Type Tags</label>
+          <div class="tag-picker" id="tagPicker"></div>
         </div>
 
-        <button type="submit" class="btn-primary" id="saveBtn">Save to Notebook</button>
+        <div style="margin-top: 12px;">
+          <label for="descInput">What went wrong &amp; what is the concept trap?</label>
+          <textarea id="descInput" placeholder="Write the exact misconception, sign error, or formula condition you missed..." required></textarea>
+        </div>
+
+        <div class="photo-uploads">
+          <div class="upload-box">
+            <label for="questionPhotoInput">Question / Mistake Photo</label>
+            <input type="file" id="questionPhotoInput" accept="image/*" onchange="previewPhoto(this, 'qPreview')" />
+            <img id="qPreview" class="upload-preview hidden" alt="Question preview" />
+          </div>
+          <div class="upload-box">
+            <label for="solutionPhotoInput">Worked Solution Photo (Optional)</label>
+            <input type="file" id="solutionPhotoInput" accept="image/*" onchange="previewPhoto(this, 'sPreview')" />
+            <img id="sPreview" class="upload-preview hidden" alt="Solution preview" />
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save to Mistake Notebook</button>
+        </div>
       </form>
+    </section>
 
-      <!-- Saved Mistakes Feed -->
-      <section>
-        <div class="filters">
-          <input type="text" id="searchInput" placeholder="Search chapter, tag, or mistake..." />
-          <select id="filterSubject">
-            <option value="ALL">All Subjects</option>
-          </select>
-          <select id="filterTag">
-            <option value="ALL">All Mistake Types</option>
-          </select>
-          <select id="filterStatus">
-            <option value="ALL">All Status</option>
-            <option value="PENDING">To Revise</option>
-            <option value="REVISED">Revised</option>
-          </select>
+    <!-- Filter Toolbar -->
+    <section class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search chapter or notes..." oninput="renderMistakes()" />
+      <select id="filterSubject" onchange="renderMistakes()">
+        <option value="ALL">All Subjects</option>
+        <option value="Physics">Physics</option>
+        <option value="Physical Chemistry">Physical Chemistry</option>
+        <option value="Inorganic Chemistry">Inorganic Chemistry</option>
+        <option value="Organic Chemistry">Organic Chemistry</option>
+        <option value="Mathematics">Mathematics</option>
+      </select>
+      <select id="filterTag" onchange="renderMistakes()">
+        <option value="ALL">All Tags</option>
+      </select>
+      <select id="filterStatus" onchange="renderMistakes()">
+        <option value="ALL">All Status</option>
+        <option value="UNREVISED">Unrevised Only</option>
+        <option value="REVISED">Revised Only</option>
+      </select>
+    </section>
+
+    <!-- Mistakes Grid -->
+    <section id="cardsGrid" class="cards-grid"></section>
+  </main>
+
+  <!-- Flashcard Review Modal -->
+  <div id="flashcardModal" class="fc-overlay hidden" role="dialog" aria-modal="true">
+    <div class="fc-container">
+      <div class="fc-header">
+        <span id="fcCounter" class="fc-counter">1 / 1</span>
+        <div class="fc-header-actions">
+          <button class="fc-icon-btn" onclick="shuffleFlashcards()" title="Shuffle Deck">&#128256; Shuffle</button>
+          <button class="fc-icon-btn fc-close-btn" onclick="closeFlashcardMode()" title="Close">&#10005;</button>
+        </div>
+      </div>
+
+      <div class="fc-card">
+        <div class="fc-meta">
+          <span id="fcSubjectBadge" class="fc-badge">Subject</span>
+          <span id="fcChapterText" class="fc-chapter">Chapter Name</span>
         </div>
 
-        <div id="cardsContainer" class="cards"></div>
-      </section>
+        <div id="fcQuestionWrap" class="fc-image-wrap" onclick="zoomFlashcardImage()">
+          <img id="fcQuestionImg" src="" alt="Mistake question" />
+          <span class="fc-zoom-hint">&#128269; Tap image to zoom</span>
+        </div>
+
+        <button id="fcRevealPrompt" class="fc-reveal-box" onclick="revealFlashcard()">
+          <span class="fc-reveal-title">&#128065;&#65039; Tap to Reveal Trap &amp; Notes</span>
+          <span class="fc-reveal-sub">Recall why you missed this before checking (Spacebar)</span>
+        </button>
+
+        <div id="fcAnswerSection" class="fc-answer hidden">
+          <div id="fcTagsRow" class="fc-tags"></div>
+          <div class="fc-note-box">
+            <strong>Mistake &amp; Concept Trap:</strong>
+            <p id="fcNoteText"></p>
+          </div>
+          <div id="fcSolutionWrap" class="fc-solution-wrap hidden">
+            <strong>Worked Solution:</strong>
+            <img id="fcSolutionImg" src="" alt="Worked solution" onclick="zoomFlashcardImage(this.src)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-footer">
+        <button class="fc-nav-btn" id="fcPrevBtn" onclick="navigateFlashcard(-1)">&#8592; Prev</button>
+        <button class="fc-revise-btn" id="fcReviseBtn" onclick="toggleFlashcardRevised()">&#10003; Mark Revised</button>
+        <button class="fc-nav-btn fc-next-btn" id="fcNextBtn" onclick="navigateFlashcard(1)">Next &#8594;</button>
+      </div>
     </div>
   </div>
 
-  <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox">
-    <img id="lightboxImg" alt="Enlarged mistake photo" />
+  <!-- Fullscreen Image Zoom Overlay -->
+  <div id="fcZoomOverlay" class="fc-zoom-overlay hidden" onclick="this.classList.add('hidden')">
+    <img id="fcZoomImg" src="" alt="Zoomed view" />
   </div>
 
   <script>
-    const DB_NAME = "MistakeNotebookDB";
-    const STORE_NAME = "mistakes";
-    const MISTAKE_TYPES = [
-      "Concept Gap",
-      "Silly Error",
-      "Formula Forgot",
-      "Calculation Error",
-      "Misread Question",
-      "Time Pressure"
+    const DB_NAME = 'MistakeNotebookDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'mistakes';
+    const AVAILABLE_TAGS = [
+      'Concept Gap',
+      'Silly Error',
+      'Calculation Error',
+      'Formula Forgotten',
+      'Misread Question',
+      'Time Pressure'
     ];
 
     let db = null;
     let allMistakes = [];
-    let pendingImageData = "";
     let selectedTags = new Set();
-    let deferredInstallPrompt = null;
+    let pendingQuestionDataUrl = '';
+    let pendingSolutionDataUrl = '';
 
-    const form = document.getElementById("mistakeForm");
-    const subjectEl = document.getElementById("subject");
-    const customSubjectWrap = document.getElementById("customSubjectWrap");
-    const customSubjectEl = document.getElementById("customSubject");
-    const chapterEl = document.getElementById("chapter");
-    const chapterListEl = document.getElementById("chapterList");
-    const tagPickerEl = document.getElementById("tagPicker");
-    const photoInput = document.getElementById("photoInput");
-    const previewWrap = document.getElementById("previewWrap");
-    const previewImg = document.getElementById("previewImg");
-    const clearPhotoBtn = document.getElementById("clearPhotoBtn");
-    const descEl = document.getElementById("description");
-    const searchInput = document.getElementById("searchInput");
-    const filterSubject = document.getElementById("filterSubject");
-    const filterTag = document.getElementById("filterTag");
-    const filterStatus = document.getElementById("filterStatus");
-    const cardsContainer = document.getElementById("cardsContainer");
-    const statsText = document.getElementById("statsText");
-    const netStatus = document.getElementById("netStatus");
-    const installBtn = document.getElementById("installBtn");
-    const lightbox = document.getElementById("lightbox");
-    const lightboxImg = document.getElementById("lightboxImg");
+    // Flashcard state
+    let fcDeck = [];
+    let fcIndex = 0;
+    let fcRevealed = false;
+    let fcActiveObjectUrls = [];
 
-    function initTagPicker() {
-      tagPickerEl.innerHTML = MISTAKE_TYPES.map((tag) =>
-        `<button type="button" class="tag-option" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`
-      ).join("");
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('SW registration failed:', err);
+        });
+      });
+    }
 
-      filterTag.innerHTML = `<option value="ALL">All Mistake Types</option>` +
-        MISTAKE_TYPES.map((tag) =>
-          `<option value="${escapeHtml(tag)}">${escapeHtml(tag)}</option>`
-        ).join("");
+    function initTagUI() {
+      const picker = document.getElementById('tagPicker');
+      const filterSelect = document.getElementById('filterTag');
+      AVAILABLE_TAGS.forEach((tag) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'tag-option';
+        chip.textContent = tag;
+        chip.onclick = () => {
+          if (selectedTags.has(tag)) {
+            selectedTags.delete(tag);
+            chip.classList.remove('selected');
+          } else {
+            selectedTags.add(tag);
+            chip.classList.add('selected');
+          }
+        };
+        picker.appendChild(chip);
+
+        const opt = document.createElement('option');
+        opt.value = tag;
+        opt.textContent = tag;
+        filterSelect.appendChild(opt);
+      });
     }
 
     function openDB() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
           const database = e.target.result;
           if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME, { keyPath: "id" });
+            database.createObjectStore(STORE_NAME, { keyPath: 'id' });
           }
         };
-        req.onsuccess = () => resolve(req.result);
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
         req.onerror = () => reject(req.error);
       });
     }
 
-    function dbGetAll() {
+    function loadAllMistakes() {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => resolve(req.result.sort((a, b) => b.id - a.id));
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          allMistakes = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+          renderMistakes();
+          resolve(allMistakes);
+        };
         req.onerror = () => reject(req.error);
       });
     }
 
-    function dbPut(item) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(item);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function dbDelete(id) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function compressImage(file, maxWidth = 1200, quality = 0.75) {
+    function compressImage(file, maxWidth = 1280, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -594,256 +795,339 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    async function previewPhoto(input, previewId) {
+      const file = input.files && input.files[0];
+      const previewEl = document.getElementById(previewId);
+      if (!file) {
+        previewEl.classList.add('hidden');
+        if (previewId === 'qPreview') pendingQuestionDataUrl = '';
+        if (previewId === 'sPreview') pendingSolutionDataUrl = '';
+        return;
+      }
+      const compressed = await compressImage(file);
+      previewEl.src = compressed;
+      previewEl.classList.remove('hidden');
+      if (previewId === 'qPreview') pendingQuestionDataUrl = compressed;
+      if (previewId === 'sPreview') pendingSolutionDataUrl = compressed;
     }
 
-    function updateDropdowns() {
-      const subjects = [...new Set(allMistakes.map((m) => m.subject))].sort();
-      const prevSubject = filterSubject.value;
-      filterSubject.innerHTML = `<option value="ALL">All Subjects</option>` +
-        subjects.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      if (subjects.includes(prevSubject)) filterSubject.value = prevSubject;
+    async function saveMistake(e) {
+      e.preventDefault();
+      const record = {
+        id: Date.now(),
+        subject: document.getElementById('subjectInput').value,
+        chapter: document.getElementById('chapterInput').value.trim(),
+        description: document.getElementById('descInput').value.trim(),
+        tags: Array.from(selectedTags),
+        image: pendingQuestionDataUrl,
+        solutionImage: pendingSolutionDataUrl,
+        revised: false,
+        createdAt: Date.now()
+      };
 
-      const chapters = [...new Set(allMistakes.map((m) => m.chapter))].sort();
-      chapterListEl.innerHTML = chapters.map((c) => `<option value="${escapeHtml(c)}"></option>`).join("");
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(record);
+      tx.oncomplete = async () => {
+        document.getElementById('mistakeForm').reset();
+        selectedTags.clear();
+        document.querySelectorAll('.tag-option').forEach((el) => el.classList.remove('selected'));
+        pendingQuestionDataUrl = '';
+        pendingSolutionDataUrl = '';
+        document.getElementById('qPreview').classList.add('hidden');
+        document.getElementById('sPreview').classList.add('hidden');
+        await loadAllMistakes();
+      };
     }
 
-    function render() {
-      const query = searchInput.value.trim().toLowerCase();
-      const subj = filterSubject.value;
-      const tagFilter = filterTag.value;
-      const status = filterStatus.value;
+    function toggleRevised(id, forcedState) {
+      const item = allMistakes.find((m) => m.id === id);
+      if (!item) return;
+      item.revised = typeof forcedState === 'boolean' ? forcedState : !item.revised;
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(item);
+      tx.oncomplete = () => renderMistakes();
+    }
 
-      const pendingCount = allMistakes.filter((m) => !m.revised).length;
-      statsText.textContent = `${allMistakes.length} total • ${pendingCount} to revise`;
+    function deleteMistake(id) {
+      if (!confirm('Delete this mistake permanently?')) return;
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => loadAllMistakes();
+    }
 
-      const filtered = allMistakes.filter((m) => {
-        const tags = Array.isArray(m.tags) ? m.tags : [];
-        if (subj !== "ALL" && m.subject !== subj) return false;
-        if (tagFilter !== "ALL" && !tags.includes(tagFilter)) return false;
-        if (status === "PENDING" && m.revised) return false;
-        if (status === "REVISED" && !m.revised) return false;
-        if (query) {
-          const hay = `${m.subject} ${m.chapter} ${m.description} ${tags.join(" ")}`.toLowerCase();
-          if (!hay.includes(query)) return false;
+    function getFilteredMistakes() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const subj = document.getElementById('filterSubject').value;
+      const tag = document.getElementById('filterTag').value;
+      const status = document.getElementById('filterStatus').value;
+
+      return allMistakes.filter((m) => {
+        if (subj !== 'ALL' && m.subject !== subj) return false;
+        if (tag !== 'ALL' && !(Array.isArray(m.tags) && m.tags.includes(tag))) return false;
+        if (status === 'REVISED' && !m.revised) return false;
+        if (status === 'UNREVISED' && m.revised) return false;
+        if (q) {
+          const hay = `${m.subject} ${m.chapter} ${m.description} ${(m.tags || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
         return true;
       });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMistakes() {
+      const total = allMistakes.length;
+      const revisedCount = allMistakes.filter((m) => m.revised).length;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statRevised').textContent = revisedCount;
+      document.getElementById('statUnrevised').textContent = total - revisedCount;
+
+      const filtered = getFilteredMistakes();
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = '';
 
       if (!filtered.length) {
-        cardsContainer.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">
-          ${allMistakes.length ? "No mistakes match your current filter." : "No mistakes saved yet. Add your first one on the left."}
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">
+          No mistakes match your current filter. Log one above or clear filters!
         </div>`;
         return;
       }
 
-      cardsContainer.innerHTML = filtered.map((m) => {
-        const tags = Array.isArray(m.tags) ? m.tags : [];
-        const dateStr = new Date(m.createdAt).toLocaleDateString(undefined, {
-          day: "numeric", month: "short", year: "numeric"
-        });
-        const tagsHtml = tags.length
-          ? `<div class="card-tags">${tags.map((t) => `<span class="card-tag">${escapeHtml(t)}</span>`).join("")}</div>`
-          : "";
+      filtered.forEach((m) => {
+        const card = document.createElement('article');
+        card.className = `mistake-card ${m.revised ? 'revised' : ''}`;
 
-        return `
-          <article class="card ${m.revised ? "revised" : ""}">
-            ${m.image ? `<img class="card-img" src="${m.image}" alt="${escapeHtml(m.chapter)}" data-zoom="${m.id}" />` : ""}
-            <div class="card-body">
-              <div class="meta">
-                <span class="badge">${escapeHtml(m.subject)}</span>
-                <span class="date">${dateStr}</span>
-              </div>
-              <div class="chapter">${escapeHtml(m.chapter)}</div>
-              ${tagsHtml}
-              <p class="desc">${escapeHtml(m.description)}</p>
-              <div class="card-actions">
-                <button type="button" class="btn-done" data-toggle="${m.id}">
-                  ${m.revised ? "Revised ✓" : "Mark Revised"}
-                </button>
-                <button type="button" class="btn-del" data-delete="${m.id}">Delete</button>
-              </div>
+        const tagsHtml = (m.tags || [])
+          .map((t) => `<span class="fc-tag-pill">${escapeHtml(t)}</span>`)
+          .join('');
+
+        const imgHtml = m.image
+          ? `<img class="card-img" src="${m.image}" alt="Mistake photo" onclick="zoomFlashcardImage(this.src)" />`
+          : '';
+
+        const solBadge = m.solutionImage
+          ? `<span style="font-size:0.74rem; color:#4ade80;">&#10003; Has Solution Photo</span>`
+          : '';
+
+        card.innerHTML = `
+          ${imgHtml}
+          <div class="card-body">
+            <div class="card-top">
+              <span class="badge">${escapeHtml(m.subject)}</span>
+              ${solBadge}
             </div>
-          </article>
+            <h3 class="chapter-title">${escapeHtml(m.chapter)}</h3>
+            <div class="fc-tags">${tagsHtml}</div>
+            <p class="card-desc">${escapeHtml(m.description)}</p>
+            <div class="card-actions">
+              <button class="btn ${m.revised ? 'btn-revised' : ''}" onclick="toggleRevised(${m.id})">
+                ${m.revised ? '&#10003; Revised' : '&#9675; Mark Revised'}
+              </button>
+              <button class="btn btn-danger" onclick="deleteMistake(${m.id})" title="Delete">&#128465;&#65039;</button>
+            </div>
+          </div>
         `;
-      }).join("");
-    }
-
-    async function refresh() {
-      allMistakes = await dbGetAll();
-      updateDropdowns();
-      render();
-    }
-
-    function updateNetworkBadge() {
-      const online = navigator.onLine;
-      netStatus.textContent = online ? "Online" : "Offline Mode";
-      netStatus.classList.toggle("offline", !online);
-    }
-
-    // Tag pill toggle
-    tagPickerEl.addEventListener("click", (e) => {
-      const btn = e.target.closest(".tag-option");
-      if (!btn) return;
-      const tag = btn.dataset.tag;
-      if (selectedTags.has(tag)) {
-        selectedTags.delete(tag);
-        btn.classList.remove("active");
-      } else {
-        selectedTags.add(tag);
-        btn.classList.add("active");
-      }
-    });
-
-    subjectEl.addEventListener("change", () => {
-      const isCustom = subjectEl.value === "Custom";
-      customSubjectWrap.classList.toggle("hidden", !isCustom);
-      customSubjectEl.required = isCustom;
-    });
-
-    photoInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      pendingImageData = await compressImage(file);
-      previewImg.src = pendingImageData;
-      previewWrap.style.display = "block";
-    });
-
-    clearPhotoBtn.addEventListener("click", () => {
-      pendingImageData = "";
-      photoInput.value = "";
-      previewWrap.style.display = "none";
-    });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const subject = subjectEl.value === "Custom"
-        ? customSubjectEl.value.trim()
-        : subjectEl.value;
-      const chapter = chapterEl.value.trim();
-      const description = descEl.value.trim();
-      if (!subject || !chapter || !description) return;
-
-      await dbPut({
-        id: Date.now(),
-        subject,
-        chapter,
-        tags: [...selectedTags],
-        description,
-        image: pendingImageData,
-        revised: false,
-        createdAt: new Date().toISOString()
+        grid.appendChild(card);
       });
+    }
 
-      form.reset();
-      customSubjectWrap.classList.add("hidden");
-      pendingImageData = "";
-      previewWrap.style.display = "none";
-      selectedTags.clear();
-      tagPickerEl.querySelectorAll(".tag-option").forEach((b) => b.classList.remove("active"));
-      await refresh();
-    });
+    function toggleForm() {
+      document.getElementById('mistakeForm').classList.toggle('hidden');
+    }
 
-    cardsContainer.addEventListener("click", async (e) => {
-      const zoomId = e.target.dataset.zoom;
-      if (zoomId) {
-        const found = allMistakes.find((m) => m.id === Number(zoomId));
-        if (found && found.image) {
-          lightboxImg.src = found.image;
-          lightbox.classList.add("open");
-        }
-        return;
-      }
-
-      const toggleId = e.target.dataset.toggle;
-      if (toggleId) {
-        const found = allMistakes.find((m) => m.id === Number(toggleId));
-        if (found) {
-          found.revised = !found.revised;
-          await dbPut(found);
-          await refresh();
-        }
-        return;
-      }
-
-      const deleteId = e.target.dataset.delete;
-      if (deleteId && confirm("Delete this mistake entry?")) {
-        await dbDelete(Number(deleteId));
-        await refresh();
-      }
-    });
-
-    lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
-    searchInput.addEventListener("input", render);
-    filterSubject.addEventListener("change", render);
-    filterTag.addEventListener("change", render);
-    filterStatus.addEventListener("change", render);
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(allMistakes)], { type: "application/json" });
+    // JSON Backup & Import
+    function exportBackup() {
+      const dataStr = JSON.stringify(allMistakes, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
+      const a = document.createElement('a');
       a.href = url;
       a.download = `mistake-notebook-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("importFile").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const items = JSON.parse(await file.text());
-        if (!Array.isArray(items)) throw new Error("Invalid backup file");
-        for (const item of items) {
-          if (item.id && item.subject && item.chapter) {
-            await dbPut(item);
-          }
-        }
-        await refresh();
-        alert(`Imported ${items.length} entries.`);
-      } catch {
-        alert("Could not read that backup file.");
-      }
-      e.target.value = "";
-    });
-
-    // PWA install prompt
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      installBtn.classList.remove("hidden");
-    });
-
-    installBtn.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      installBtn.classList.add("hidden");
-    });
-
-    window.addEventListener("online", updateNetworkBadge);
-    window.addEventListener("offline", updateNetworkBadge);
-
-    // Register Service Worker for offline use
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
     }
 
-    initTagPicker();
-    updateNetworkBadge();
-    openDB().then(async (database) => {
-      db = database;
-      await refresh();
-    });
+    function importBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) throw new Error('Invalid backup format');
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          imported.forEach((item) => {
+            if (item && item.id) store.put(item);
+          });
+          tx.oncomplete = () => {
+            loadAllMistakes();
+            alert(`Imported ${imported.length} mistake(s) successfully!`);
+          };
+        } catch (err) {
+          alert('Failed to import backup: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // --- Flashcard Review Mode ---
+    function getSafeImageUrl(imgData) {
+      if (!imgData) return '';
+      if (typeof imgData === 'string') return imgData;
+      const url = URL.createObjectURL(imgData);
+      fcActiveObjectUrls.push(url);
+      return url;
+    }
+
+    function cleanupFlashcardUrls() {
+      fcActiveObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+      fcActiveObjectUrls = [];
+    }
+
+    function openFlashcardMode() {
+      const sourceList = getFilteredMistakes();
+      if (!sourceList.length) {
+        alert('No mistakes in the current filter to review!');
+        return;
+      }
+      fcDeck = [...sourceList];
+      fcIndex = 0;
+      fcRevealed = false;
+      document.getElementById('flashcardModal').classList.remove('hidden');
+      document.addEventListener('keydown', handleFlashcardKeys);
+      renderFlashcard();
+    }
+
+    function closeFlashcardMode() {
+      document.getElementById('flashcardModal').classList.add('hidden');
+      document.removeEventListener('keydown', handleFlashcardKeys);
+      cleanupFlashcardUrls();
+    }
+
+    function renderFlashcard() {
+      cleanupFlashcardUrls();
+      const card = fcDeck[fcIndex];
+      if (!card) return;
+
+      document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
+      document.getElementById('fcPrevBtn').disabled = fcIndex === 0;
+      document.getElementById('fcNextBtn').disabled = fcIndex === fcDeck.length - 1;
+
+      document.getElementById('fcSubjectBadge').textContent = card.subject || 'General';
+      document.getElementById('fcChapterText').textContent = card.chapter || 'Uncategorized';
+
+      const qImgEl = document.getElementById('fcQuestionImg');
+      const qWrap = document.getElementById('fcQuestionWrap');
+      const qUrl = getSafeImageUrl(card.image);
+      qImgEl.src = qUrl;
+      qWrap.classList.toggle('hidden', !qUrl);
+
+      const noteContent = card.description || card.mistake || card.note || 'No notes written for this entry.';
+      document.getElementById('fcNoteText').textContent = noteContent;
+
+      const tagsRow = document.getElementById('fcTagsRow');
+      tagsRow.innerHTML = '';
+      if (Array.isArray(card.tags) && card.tags.length) {
+        card.tags.forEach((tag) => {
+          const span = document.createElement('span');
+          span.className = 'fc-tag-pill';
+          span.textContent = tag;
+          tagsRow.appendChild(span);
+        });
+      }
+
+      const solWrap = document.getElementById('fcSolutionWrap');
+      const solImg = document.getElementById('fcSolutionImg');
+      if (card.solutionImage) {
+        solImg.src = getSafeImageUrl(card.solutionImage);
+        solWrap.classList.remove('hidden');
+      } else {
+        solWrap.classList.add('hidden');
+      }
+
+      const reviseBtn = document.getElementById('fcReviseBtn');
+      reviseBtn.classList.toggle('is-revised', Boolean(card.revised));
+      reviseBtn.textContent = card.revised ? '✓ Revised' : '○ Mark Revised';
+
+      fcRevealed = false;
+      document.getElementById('fcRevealPrompt').classList.remove('hidden');
+      document.getElementById('fcAnswerSection').classList.add('hidden');
+    }
+
+    function revealFlashcard() {
+      fcRevealed = true;
+      document.getElementById('fcRevealPrompt').classList.add('hidden');
+      document.getElementById('fcAnswerSection').classList.remove('hidden');
+    }
+
+    function navigateFlashcard(step) {
+      const next = fcIndex + step;
+      if (next >= 0 && next < fcDeck.length) {
+        fcIndex = next;
+        renderFlashcard();
+      }
+    }
+
+    function shuffleFlashcards() {
+      for (let i = fcDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+      }
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function toggleFlashcardRevised() {
+      const card = fcDeck[fcIndex];
+      if (!card) return;
+      const nextState = !card.revised;
+      card.revised = nextState;
+      toggleRevised(card.id, nextState);
+
+      const reviseBtn = document.getElementById('fcReviseBtn');
+      reviseBtn.classList.toggle('is-revised', nextState);
+      reviseBtn.textContent = nextState ? '✓ Revised' : '○ Mark Revised';
+    }
+
+    function zoomFlashcardImage(customSrc) {
+      const src = customSrc || document.getElementById('fcQuestionImg').src;
+      if (!src) return;
+      document.getElementById('fcZoomImg').src = src;
+      document.getElementById('fcZoomOverlay').classList.remove('hidden');
+    }
+
+    function handleFlashcardKeys(e) {
+      if (e.key === 'Escape') {
+        const zoomEl = document.getElementById('fcZoomOverlay');
+        if (!zoomEl.classList.contains('hidden')) {
+          zoomEl.classList.add('hidden');
+        } else {
+          closeFlashcardMode();
+        }
+      }
+      if (e.key === ' ' && !fcRevealed) {
+        e.preventDefault();
+        revealFlashcard();
+      }
+      if (e.key === 'ArrowRight') navigateFlashcard(1);
+      if (e.key === 'ArrowLeft') navigateFlashcard(-1);
+    }
+
+    // Boot
+    (async function init() {
+      initTagUI();
+      await openDB();
+      await loadAllMistakes();
+    })();
   </script>
 </body>
 </html>
