@@ -1,7 +1,7 @@
 {
   "name": "Mistake Notebook PWA",
   "short_name": "Mistakes",
-  "description": "Offline-first Mistake Notebook with Flashcard Review Mode for active recall.",
+  "description": "Offline-first Mistake Notebook with Flashcard Review Mode, Clipboard Paste, and Active Recall.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

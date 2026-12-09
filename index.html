@@ -36,19 +36,19 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(13, 15, 20, 0.92);
+      background: rgba(13, 15, 20, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px 16px;
     }
 
     .header-inner {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -59,62 +59,96 @@
     }
 
     .brand img { width: 32px; height: 32px; border-radius: 8px; }
-    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
-    .brand small { display: block; font-size: 0.74rem; color: var(--muted); }
+    .brand h1 { margin: 0; font-size: 1.12rem; letter-spacing: -0.01em; }
+    .brand small { display: block; font-size: 0.72rem; color: var(--muted); }
 
     .header-actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.15s, transform 0.1s;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
     }
     .btn:hover { background: #242b3b; }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
+    .btn-subtle { background: transparent; border-color: var(--border); color: var(--muted); }
+    .btn-subtle:hover { color: var(--text); background: var(--surface-2); }
 
     main {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
-      padding: 18px 16px 64px;
+      padding: 16px 16px 72px;
     }
 
+    /* Backup Reminder Banner */
+    .backup-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+    .backup-banner-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Stats Bar */
     .stats-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 14px;
     }
-    .stat-label { font-size: 0.76rem; color: var(--muted); }
-    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+    .stat-label { font-size: 0.74rem; color: var(--muted); }
+    .stat-value { font-size: 1.28rem; font-weight: 800; margin-top: 2px; }
 
+    /* Collapsible Log/Edit Panel */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 18px;
+      animation: panelSlide 0.18s ease-out;
+    }
+    .panel.editing {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    @keyframes panelSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .panel-title {
@@ -123,6 +157,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .form-grid {
@@ -181,42 +216,109 @@
 
     .photo-uploads {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
       margin-top: 12px;
     }
 
     .upload-box {
       background: var(--bg);
-      border: 1px dashed #3a4256;
+      border: 1.5px dashed #3a4256;
       border-radius: 12px;
       padding: 12px;
+      transition: border-color 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+    .upload-box.paste-active {
+      border-color: var(--accent);
+      background: rgba(220, 38, 38, 0.06);
+    }
+
+    .upload-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .upload-header label { margin-bottom: 0; cursor: pointer; }
+
+    .paste-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .upload-box.paste-active .paste-pill {
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+
+    .upload-box input[type="file"] {
+      width: 100%;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .preview-wrap {
+      position: relative;
+      margin-top: 10px;
+      display: inline-block;
+      max-width: 100%;
     }
 
     .upload-preview {
       max-width: 100%;
-      max-height: 150px;
+      max-height: 160px;
       border-radius: 8px;
-      margin-top: 8px;
+      border: 1px solid var(--border);
       object-fit: contain;
       display: block;
     }
 
+    .remove-photo-btn {
+      margin-top: 6px;
+      background: rgba(220, 38, 38, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .remove-photo-btn:hover { background: rgba(220, 38, 38, 0.28); }
+
+    .form-footer {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .paste-tip { font-size: 0.78rem; color: var(--muted); }
+
+    /* Filter Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 9px;
       align-items: center;
       margin-bottom: 16px;
     }
     .toolbar input, .toolbar select {
       width: auto;
-      flex: 1 1 150px;
+      flex: 1 1 145px;
     }
 
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
       gap: 14px;
     }
 
@@ -252,6 +354,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -264,6 +367,18 @@
       border-radius: 999px;
     }
 
+    .sol-view-btn {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sol-view-btn:hover { background: rgba(34, 197, 94, 0.25); }
+
     .chapter-title { font-weight: 700; font-size: 0.96rem; margin: 0; }
     .card-desc {
       margin: 0;
@@ -275,14 +390,16 @@
 
     .card-actions {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 9px;
       border-top: 1px solid var(--border);
     }
-    .card-actions button { flex: 1; justify-content: center; padding: 7px 10px; font-size: 0.8rem; }
+    .card-actions button { justify-content: center; padding: 7px 10px; font-size: 0.79rem; }
+    .btn-grow { flex: 1; }
     .btn-revised { background: rgba(22, 163, 74, 0.2); border-color: #16a34a; color: #86efac; }
-    .btn-danger { background: rgba(220, 38, 38, 0.14); border-color: rgba(220, 38, 38, 0.35); color: #fca5a5; flex: 0 0 auto !important; }
+    .btn-edit { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.35); color: #93c5fd; }
+    .btn-danger { background: rgba(220, 38, 38, 0.14); border-color: rgba(220, 38, 38, 0.35); color: #fca5a5; }
 
     .empty-state {
       text-align: center;
@@ -293,15 +410,37 @@
       border-radius: 14px;
     }
 
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2533;
+      color: #f8fafc;
+      border: 1px solid #384156;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 10001;
+      animation: toastUp 0.2s ease-out;
+    }
+    @keyframes toastUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
     /* Flashcard Mode Styles */
     .fc-trigger-btn {
       background: var(--accent);
       color: #ffffff;
       border: none;
-      padding: 10px 16px;
+      padding: 9px 14px;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -313,7 +452,7 @@
     .fc-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(9, 11, 16, 0.9);
+      background: rgba(9, 11, 16, 0.92);
       backdrop-filter: blur(8px);
       z-index: 9999;
       display: flex;
@@ -353,7 +492,7 @@
       border: 1px solid #2f374a;
       padding: 6px 12px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       color: #e2e8f0;
@@ -367,6 +506,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      touch-action: pan-y;
     }
 
     .fc-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -420,7 +560,7 @@
     }
     .fc-reveal-box:hover { background: #181d29; border-color: #ef4444; }
     .fc-reveal-title { font-weight: 700; font-size: 1rem; color: #f8fafc; }
-    .fc-reveal-sub { font-size: 0.82rem; color: #94a3b8; }
+    .fc-reveal-sub { font-size: 0.8rem; color: #94a3b8; }
 
     .fc-answer {
       display: flex;
@@ -471,6 +611,14 @@
       cursor: zoom-in;
     }
 
+    .fc-swipe-hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
     .fc-footer {
       display: grid;
       grid-template-columns: 1fr 1.4fr 1fr;
@@ -493,6 +641,39 @@
     .fc-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .fc-next-btn { background: #dc2626; color: #ffffff; border-color: #dc2626; }
     .fc-revise-btn.is-revised { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+
+    /* Session Summary inside Flashcard Modal */
+    .fc-summary {
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .fc-summary h2 { margin: 0; font-size: 1.3rem; }
+    .fc-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .fc-sum-box {
+      background: #10131a;
+      border: 1px solid #262c3a;
+      border-radius: 12px;
+      padding: 12px 8px;
+    }
+    .fc-sum-num { font-size: 1.4rem; font-weight: 800; }
+    .fc-sum-lbl { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; }
+    .fc-summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
 
     .fc-zoom-overlay {
       position: fixed;
@@ -519,19 +700,30 @@
         <img src="./icon.svg" alt="Icon" />
         <div>
           <h1>Mistake Notebook</h1>
-          <small>Offline PWA &bull; Active Recall Edition</small>
+          <small>Offline PWA &bull; v4 Active Recall</small>
         </div>
       </div>
       <div class="header-actions">
-        <button class="fc-trigger-btn" onclick="openFlashcardMode()">&#9889; Flashcard Review</button>
-        <button class="btn" onclick="exportBackup()">&#11015;&#65039; Backup</button>
-        <button class="btn" onclick="document.getElementById('importFile').click()">&#11014;&#65039; Import</button>
+        <button class="btn" id="toggleLogBtn" onclick="toggleFormPanel()">+ Log Mistake</button>
+        <button class="fc-trigger-btn" id="startFlashcardBtn" onclick="openFlashcardMode()">&#9889; Flashcards (0)</button>
+        <button class="btn" onclick="exportBackup()" title="Download JSON Backup">&#11015;&#65039; Backup</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()" title="Import JSON Backup">&#11014;&#65039; Import</button>
         <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
       </div>
     </div>
   </header>
 
   <main>
+    <!-- Backup Safety Reminder -->
+    <div id="backupBanner" class="backup-banner hidden">
+      <span id="backupBannerText">You have unsaved changes since your last backup.</span>
+      <div class="backup-banner-actions">
+        <button class="btn btn-primary" style="padding: 6px 11px; font-size: 0.8rem;" onclick="exportBackup()">Backup Now</button>
+        <button class="btn btn-subtle" style="padding: 5px 9px; font-size: 0.8rem;" onclick="dismissBackupBanner()" title="Dismiss">&#10005;</button>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
     <section class="stats-bar">
       <div class="stat-card">
         <div class="stat-label">Total Logged</div>
@@ -545,13 +737,17 @@
         <div class="stat-label">Revised</div>
         <div class="stat-value" id="statRevised" style="color: #4ade80;">0</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-label">Storage Used</div>
+        <div class="stat-value" id="statStorage" style="color: #93c5fd;">0 KB</div>
+      </div>
     </section>
 
-    <!-- Add New Mistake Form -->
-    <section class="panel">
+    <!-- Collapsible Add / Edit Mistake Form (Collapsed by default) -->
+    <section id="formPanel" class="panel hidden">
       <h2 class="panel-title">
-        <span>+ Log a New Mistake</span>
-        <button class="btn" type="button" onclick="toggleForm()">Hide / Show</button>
+        <span id="formHeading">+ Log a New Mistake</span>
+        <button class="btn btn-subtle" type="button" onclick="closeFormPanel()">&#10005; Close</button>
       </h2>
       <form id="mistakeForm" onsubmit="saveMistake(event)">
         <div class="form-grid">
@@ -567,7 +763,8 @@
           </div>
           <div>
             <label for="chapterInput">Chapter</label>
-            <input type="text" id="chapterInput" placeholder="e.g., Rotational Motion, Chemical Bonding" required />
+            <input type="text" id="chapterInput" list="chapterSuggestions" placeholder="e.g., Rotational Motion, Chemical Bonding" required />
+            <datalist id="chapterSuggestions"></datalist>
           </div>
         </div>
 
@@ -582,20 +779,37 @@
         </div>
 
         <div class="photo-uploads">
-          <div class="upload-box">
-            <label for="questionPhotoInput">Question / Mistake Photo</label>
-            <input type="file" id="questionPhotoInput" accept="image/*" onchange="previewPhoto(this, 'qPreview')" />
-            <img id="qPreview" class="upload-preview hidden" alt="Question preview" />
+          <div id="qUploadBox" class="upload-box paste-active" onclick="setPasteTarget('question')">
+            <div class="upload-header">
+              <label for="questionPhotoInput">Question / Mistake Photo</label>
+              <span class="paste-pill" id="qPastePill">Ctrl+V Target</span>
+            </div>
+            <input type="file" id="questionPhotoInput" accept="image/*" onchange="previewPhoto(this, 'question')" />
+            <div id="qPreviewWrap" class="preview-wrap hidden">
+              <img id="qPreview" class="upload-preview" alt="Question preview" />
+              <button type="button" class="remove-photo-btn" onclick="event.stopPropagation(); removePhoto('question')">&#10005; Remove Photo</button>
+            </div>
           </div>
-          <div class="upload-box">
-            <label for="solutionPhotoInput">Worked Solution Photo (Optional)</label>
-            <input type="file" id="solutionPhotoInput" accept="image/*" onchange="previewPhoto(this, 'sPreview')" />
-            <img id="sPreview" class="upload-preview hidden" alt="Solution preview" />
+
+          <div id="sUploadBox" class="upload-box" onclick="setPasteTarget('solution')">
+            <div class="upload-header">
+              <label for="solutionPhotoInput">Worked Solution Photo (Optional)</label>
+              <span class="paste-pill" id="sPastePill">Click to Paste</span>
+            </div>
+            <input type="file" id="solutionPhotoInput" accept="image/*" onchange="previewPhoto(this, 'solution')" />
+            <div id="sPreviewWrap" class="preview-wrap hidden">
+              <img id="sPreview" class="upload-preview" alt="Solution preview" />
+              <button type="button" class="remove-photo-btn" onclick="event.stopPropagation(); removePhoto('solution')">&#10005; Remove Photo</button>
+            </div>
           </div>
         </div>
 
-        <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
-          <button type="submit" class="btn btn-primary" id="saveBtn">Save to Mistake Notebook</button>
+        <div class="form-footer">
+          <span class="paste-tip">&#128203; Tip: Press <strong>Ctrl + V</strong> to paste a screenshot straight into the highlighted photo box.</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="cancelEditBtn" class="btn hidden" onclick="cancelEdit()">Cancel Edit</button>
+            <button type="submit" class="btn btn-primary" id="saveBtn">Save to Mistake Notebook</button>
+          </div>
         </div>
       </form>
     </section>
@@ -619,6 +833,7 @@
         <option value="UNREVISED">Unrevised Only</option>
         <option value="REVISED">Revised Only</option>
       </select>
+      <button id="resetFiltersBtn" class="btn btn-subtle hidden" onclick="resetFilters()">&#8634; Reset</button>
     </section>
 
     <!-- Mistakes Grid -->
@@ -631,12 +846,13 @@
       <div class="fc-header">
         <span id="fcCounter" class="fc-counter">1 / 1</span>
         <div class="fc-header-actions">
-          <button class="fc-icon-btn" onclick="shuffleFlashcards()" title="Shuffle Deck">&#128256; Shuffle</button>
+          <button id="fcShuffleBtn" class="fc-icon-btn" onclick="shuffleFlashcards()" title="Shuffle Deck">&#128256; Shuffle</button>
           <button class="fc-icon-btn fc-close-btn" onclick="closeFlashcardMode()" title="Close">&#10005;</button>
         </div>
       </div>
 
-      <div class="fc-card">
+      <!-- Active Card Surface -->
+      <div id="fcCardSurface" class="fc-card">
         <div class="fc-meta">
           <span id="fcSubjectBadge" class="fc-badge">Subject</span>
           <span id="fcChapterText" class="fc-chapter">Chapter Name</span>
@@ -663,9 +879,37 @@
             <img id="fcSolutionImg" src="" alt="Worked solution" onclick="zoomFlashcardImage(this.src)" />
           </div>
         </div>
+
+        <div class="fc-swipe-hint">Swipe &larr; / &rarr; or use arrow keys &bull; Space to reveal</div>
       </div>
 
-      <div class="fc-footer">
+      <!-- Session Summary View -->
+      <div id="fcSummaryView" class="fc-summary hidden">
+        <div style="font-size: 2.2rem;">&#127919;</div>
+        <h2>Session Complete!</h2>
+        <div class="fc-summary-grid">
+          <div class="fc-sum-box">
+            <div class="fc-sum-num" id="fcSumTotal">0</div>
+            <div class="fc-sum-lbl">Cards Reviewed</div>
+          </div>
+          <div class="fc-sum-box">
+            <div class="fc-sum-num" id="fcSumRevised" style="color: #4ade80;">0</div>
+            <div class="fc-sum-lbl">Revised</div>
+          </div>
+          <div class="fc-sum-box">
+            <div class="fc-sum-num" id="fcSumUnrevised" style="color: #f87171;">0</div>
+            <div class="fc-sum-lbl">Still Unrevised</div>
+          </div>
+        </div>
+        <div class="fc-summary-actions">
+          <button id="fcRedrillBtn" class="btn btn-primary hidden" onclick="redrillUnrevised()">&#128257; Re-drill Unrevised</button>
+          <button class="btn" onclick="restartFlashcardDeck()">&#128256; Restart Full Deck</button>
+          <button class="btn btn-subtle" onclick="closeFlashcardMode()">Done</button>
+        </div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div id="fcFooter" class="fc-footer">
         <button class="fc-nav-btn" id="fcPrevBtn" onclick="navigateFlashcard(-1)">&#8592; Prev</button>
         <button class="fc-revise-btn" id="fcReviseBtn" onclick="toggleFlashcardRevised()">&#10003; Mark Revised</button>
         <button class="fc-nav-btn fc-next-btn" id="fcNextBtn" onclick="navigateFlashcard(1)">Next &#8594;</button>
@@ -674,14 +918,18 @@
   </div>
 
   <!-- Fullscreen Image Zoom Overlay -->
-  <div id="fcZoomOverlay" class="fc-zoom-overlay hidden" onclick="this.classList.add('hidden')">
+  <div id="fcZoomOverlay" class="fc-zoom-overlay hidden" onclick="closeZoomOverlay()">
     <img id="fcZoomImg" src="" alt="Zoomed view" />
   </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast hidden"></div>
 
   <script>
     const DB_NAME = 'MistakeNotebookDB';
     const DB_VERSION = 1;
     const STORE_NAME = 'mistakes';
+    const CHANGES_KEY = 'mn_changes_since_backup';
     const AVAILABLE_TAGS = [
       'Concept Gap',
       'Silly Error',
@@ -696,12 +944,18 @@
     let selectedTags = new Set();
     let pendingQuestionDataUrl = '';
     let pendingSolutionDataUrl = '';
+    let editingId = null;
+    let activePasteTarget = 'question';
+    let toastTimer = null;
+    let backupBannerDismissed = false;
 
     // Flashcard state
     let fcDeck = [];
     let fcIndex = 0;
     let fcRevealed = false;
     let fcActiveObjectUrls = [];
+    let fcTouchStartX = 0;
+    let fcTouchStartY = 0;
 
     // Register Service Worker
     if ('serviceWorker' in navigator) {
@@ -712,6 +966,14 @@
       });
     }
 
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
     function initTagUI() {
       const picker = document.getElementById('tagPicker');
       const filterSelect = document.getElementById('filterTag');
@@ -719,6 +981,7 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'tag-option';
+        chip.dataset.tag = tag;
         chip.textContent = tag;
         chip.onclick = () => {
           if (selectedTags.has(tag)) {
@@ -761,12 +1024,151 @@
         const store = tx.objectStore(STORE_NAME);
         const req = store.getAll();
         req.onsuccess = () => {
-          allMistakes = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+          allMistakes = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          updateChapterSuggestions();
+          updateStorageStat();
+          updateBackupBanner();
           renderMistakes();
           resolve(allMistakes);
         };
         req.onerror = () => reject(req.error);
       });
+    }
+
+    function updateChapterSuggestions() {
+      const datalist = document.getElementById('chapterSuggestions');
+      const uniqueChapters = Array.from(
+        new Set(allMistakes.map((m) => (m.chapter || '').trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b));
+      datalist.innerHTML = '';
+      uniqueChapters.forEach((ch) => {
+        const opt = document.createElement('option');
+        opt.value = ch;
+        datalist.appendChild(opt);
+      });
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function updateStorageStat() {
+      try {
+        const bytes = new Blob([JSON.stringify(allMistakes)]).size;
+        document.getElementById('statStorage').textContent = formatBytes(bytes);
+      } catch {
+        document.getElementById('statStorage').textContent = '—';
+      }
+    }
+
+    function recordDataChange() {
+      const current = parseInt(localStorage.getItem(CHANGES_KEY) || '0', 10);
+      localStorage.setItem(CHANGES_KEY, String(current + 1));
+      updateBackupBanner();
+    }
+
+    function updateBackupBanner() {
+      const banner = document.getElementById('backupBanner');
+      const changes = parseInt(localStorage.getItem(CHANGES_KEY) || '0', 10);
+      if (!backupBannerDismissed && allMistakes.length > 0 && changes >= 5) {
+        document.getElementById('backupBannerText').textContent =
+          `You've logged ${changes} change(s) since your last JSON backup — export a quick copy to keep your notes safe.`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function dismissBackupBanner() {
+      backupBannerDismissed = true;
+      document.getElementById('backupBanner').classList.add('hidden');
+    }
+
+    // Form Open / Close / Edit Mode
+    function toggleFormPanel() {
+      const panel = document.getElementById('formPanel');
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        document.getElementById('chapterInput').focus();
+      } else {
+        closeFormPanel();
+      }
+    }
+
+    function closeFormPanel() {
+      if (editingId !== null) resetFormState();
+      document.getElementById('formPanel').classList.add('hidden');
+    }
+
+    function resetFormState() {
+      editingId = null;
+      document.getElementById('mistakeForm').reset();
+      selectedTags.clear();
+      document.querySelectorAll('.tag-option').forEach((el) => el.classList.remove('selected'));
+      removePhoto('question', true);
+      removePhoto('solution', true);
+      setPasteTarget('question');
+      document.getElementById('formPanel').classList.remove('editing');
+      document.getElementById('formHeading').textContent = '+ Log a New Mistake';
+      document.getElementById('saveBtn').textContent = 'Save to Mistake Notebook';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    function cancelEdit() {
+      resetFormState();
+      document.getElementById('formPanel').classList.add('hidden');
+    }
+
+    function startEditMistake(id) {
+      const item = allMistakes.find((m) => m.id === id);
+      if (!item) return;
+
+      resetFormState();
+      editingId = item.id;
+
+      document.getElementById('subjectInput').value = item.subject || 'Physics';
+      document.getElementById('chapterInput').value = item.chapter || '';
+      document.getElementById('descInput').value = item.description || item.mistake || '';
+
+      selectedTags = new Set(Array.isArray(item.tags) ? item.tags : []);
+      document.querySelectorAll('.tag-option').forEach((el) => {
+        el.classList.toggle('selected', selectedTags.has(el.dataset.tag));
+      });
+
+      if (item.image) {
+        pendingQuestionDataUrl = item.image;
+        document.getElementById('qPreview').src = item.image;
+        document.getElementById('qPreviewWrap').classList.remove('hidden');
+      }
+      if (item.solutionImage) {
+        pendingSolutionDataUrl = item.solutionImage;
+        document.getElementById('sPreview').src = item.solutionImage;
+        document.getElementById('sPreviewWrap').classList.remove('hidden');
+      }
+
+      const panel = document.getElementById('formPanel');
+      panel.classList.remove('hidden');
+      panel.classList.add('editing');
+      document.getElementById('formHeading').textContent = '✎ Edit Mistake';
+      document.getElementById('saveBtn').textContent = 'Update Mistake';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Photo Compression, Removal & Clipboard Paste
+    function setPasteTarget(target) {
+      activePasteTarget = target;
+      const qBox = document.getElementById('qUploadBox');
+      const sBox = document.getElementById('sUploadBox');
+      const qPill = document.getElementById('qPastePill');
+      const sPill = document.getElementById('sPastePill');
+
+      qBox.classList.toggle('paste-active', target === 'question');
+      sBox.classList.toggle('paste-active', target === 'solution');
+      qPill.textContent = target === 'question' ? 'Ctrl+V Target' : 'Click to Paste';
+      sPill.textContent = target === 'solution' ? 'Ctrl+V Target' : 'Click to Paste';
     }
 
     function compressImage(file, maxWidth = 1280, quality = 0.78) {
@@ -795,47 +1197,98 @@
       });
     }
 
-    async function previewPhoto(input, previewId) {
+    async function applyPhotoFile(file, target) {
+      const compressed = await compressImage(file);
+      if (target === 'question') {
+        pendingQuestionDataUrl = compressed;
+        document.getElementById('qPreview').src = compressed;
+        document.getElementById('qPreviewWrap').classList.remove('hidden');
+      } else {
+        pendingSolutionDataUrl = compressed;
+        document.getElementById('sPreview').src = compressed;
+        document.getElementById('sPreviewWrap').classList.remove('hidden');
+      }
+    }
+
+    async function previewPhoto(input, target) {
       const file = input.files && input.files[0];
-      const previewEl = document.getElementById(previewId);
       if (!file) {
-        previewEl.classList.add('hidden');
-        if (previewId === 'qPreview') pendingQuestionDataUrl = '';
-        if (previewId === 'sPreview') pendingSolutionDataUrl = '';
+        removePhoto(target, true);
         return;
       }
-      const compressed = await compressImage(file);
-      previewEl.src = compressed;
-      previewEl.classList.remove('hidden');
-      if (previewId === 'qPreview') pendingQuestionDataUrl = compressed;
-      if (previewId === 'sPreview') pendingSolutionDataUrl = compressed;
+      await applyPhotoFile(file, target);
     }
+
+    function removePhoto(target, silent = false) {
+      if (target === 'question') {
+        pendingQuestionDataUrl = '';
+        document.getElementById('questionPhotoInput').value = '';
+        document.getElementById('qPreview').src = '';
+        document.getElementById('qPreviewWrap').classList.add('hidden');
+      } else {
+        pendingSolutionDataUrl = '';
+        document.getElementById('solutionPhotoInput').value = '';
+        document.getElementById('sPreview').src = '';
+        document.getElementById('sPreviewWrap').classList.add('hidden');
+      }
+      if (!silent) showToast(target === 'question' ? 'Question photo removed' : 'Solution photo removed');
+    }
+
+    // Clipboard Paste Listener (Ctrl+V screenshots directly into form)
+    document.addEventListener('paste', async (e) => {
+      const formPanel = document.getElementById('formPanel');
+      if (formPanel.classList.contains('hidden')) return;
+
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (!file) return;
+          const target = activePasteTarget;
+          await applyPhotoFile(file, target);
+          showToast(
+            target === 'question'
+              ? 'Pasted screenshot into Question Photo!'
+              : 'Pasted screenshot into Solution Photo!'
+          );
+          // Auto-advance paste target to solution if empty so two rapid pastes fill both slots
+          if (target === 'question' && !pendingSolutionDataUrl) {
+            setPasteTarget('solution');
+          }
+          return;
+        }
+      }
+    });
 
     async function saveMistake(e) {
       e.preventDefault();
+      const existing = editingId !== null ? allMistakes.find((m) => m.id === editingId) : null;
+      const isEdit = Boolean(existing);
+
       const record = {
-        id: Date.now(),
+        id: isEdit ? existing.id : Date.now(),
         subject: document.getElementById('subjectInput').value,
         chapter: document.getElementById('chapterInput').value.trim(),
         description: document.getElementById('descInput').value.trim(),
         tags: Array.from(selectedTags),
         image: pendingQuestionDataUrl,
         solutionImage: pendingSolutionDataUrl,
-        revised: false,
-        createdAt: Date.now()
+        revised: isEdit ? Boolean(existing.revised) : false,
+        createdAt: isEdit ? existing.createdAt : Date.now(),
+        updatedAt: Date.now()
       };
 
       const tx = db.transaction(STORE_NAME, 'readwrite');
       tx.objectStore(STORE_NAME).put(record);
       tx.oncomplete = async () => {
-        document.getElementById('mistakeForm').reset();
-        selectedTags.clear();
-        document.querySelectorAll('.tag-option').forEach((el) => el.classList.remove('selected'));
-        pendingQuestionDataUrl = '';
-        pendingSolutionDataUrl = '';
-        document.getElementById('qPreview').classList.add('hidden');
-        document.getElementById('sPreview').classList.add('hidden');
+        recordDataChange();
+        resetFormState();
+        document.getElementById('formPanel').classList.add('hidden');
         await loadAllMistakes();
+        showToast(isEdit ? 'Mistake updated!' : 'Saved to Mistake Notebook!');
       };
     }
 
@@ -852,7 +1305,37 @@
       if (!confirm('Delete this mistake permanently?')) return;
       const tx = db.transaction(STORE_NAME, 'readwrite');
       tx.objectStore(STORE_NAME).delete(id);
-      tx.oncomplete = () => loadAllMistakes();
+      tx.oncomplete = () => {
+        if (editingId === id) cancelEdit();
+        recordDataChange();
+        loadAllMistakes();
+        showToast('Mistake deleted');
+      };
+    }
+
+    function viewMistakePhoto(id, type) {
+      const item = allMistakes.find((m) => m.id === id);
+      if (!item) return;
+      const src = type === 'solution' ? item.solutionImage : item.image;
+      if (src) zoomFlashcardImage(src);
+    }
+
+    // Filtering
+    function hasActiveFilters() {
+      return (
+        document.getElementById('searchInput').value.trim() !== '' ||
+        document.getElementById('filterSubject').value !== 'ALL' ||
+        document.getElementById('filterTag').value !== 'ALL' ||
+        document.getElementById('filterStatus').value !== 'ALL'
+      );
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterSubject').value = 'ALL';
+      document.getElementById('filterTag').value = 'ALL';
+      document.getElementById('filterStatus').value = 'ALL';
+      renderMistakes();
     }
 
     function getFilteredMistakes() {
@@ -867,7 +1350,7 @@
         if (status === 'REVISED' && !m.revised) return false;
         if (status === 'UNREVISED' && m.revised) return false;
         if (q) {
-          const hay = `${m.subject} ${m.chapter} ${m.description} ${(m.tags || []).join(' ')}`.toLowerCase();
+          const hay = `${m.subject} ${m.chapter} ${m.description || m.mistake || ''} ${(m.tags || []).join(' ')}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -890,12 +1373,17 @@
       document.getElementById('statUnrevised').textContent = total - revisedCount;
 
       const filtered = getFilteredMistakes();
+      document.getElementById('startFlashcardBtn').textContent = `⚡ Flashcards (${filtered.length})`;
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasActiveFilters());
+
       const grid = document.getElementById('cardsGrid');
       grid.innerHTML = '';
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">
-          No mistakes match your current filter. Log one above or clear filters!
+          ${total === 0
+            ? 'No mistakes logged yet. Click <strong>+ Log Mistake</strong> above to add your first entry!'
+            : 'No mistakes match your current filter. Click <strong>Reset</strong> to view all entries.'}
         </div>`;
         return;
       }
@@ -909,11 +1397,11 @@
           .join('');
 
         const imgHtml = m.image
-          ? `<img class="card-img" src="${m.image}" alt="Mistake photo" onclick="zoomFlashcardImage(this.src)" />`
+          ? `<img class="card-img" src="${m.image}" alt="Mistake photo" onclick="viewMistakePhoto(${m.id}, 'question')" />`
           : '';
 
-        const solBadge = m.solutionImage
-          ? `<span style="font-size:0.74rem; color:#4ade80;">&#10003; Has Solution Photo</span>`
+        const solBtn = m.solutionImage
+          ? `<button type="button" class="sol-view-btn" onclick="viewMistakePhoto(${m.id}, 'solution')">&#128065;&#65039; View Solution</button>`
           : '';
 
         card.innerHTML = `
@@ -921,25 +1409,22 @@
           <div class="card-body">
             <div class="card-top">
               <span class="badge">${escapeHtml(m.subject)}</span>
-              ${solBadge}
+              ${solBtn}
             </div>
             <h3 class="chapter-title">${escapeHtml(m.chapter)}</h3>
             <div class="fc-tags">${tagsHtml}</div>
-            <p class="card-desc">${escapeHtml(m.description)}</p>
+            <p class="card-desc">${escapeHtml(m.description || m.mistake || '')}</p>
             <div class="card-actions">
-              <button class="btn ${m.revised ? 'btn-revised' : ''}" onclick="toggleRevised(${m.id})">
+              <button class="btn btn-grow ${m.revised ? 'btn-revised' : ''}" onclick="toggleRevised(${m.id})">
                 ${m.revised ? '&#10003; Revised' : '&#9675; Mark Revised'}
               </button>
+              <button class="btn btn-edit" onclick="startEditMistake(${m.id})" title="Edit">&#9998; Edit</button>
               <button class="btn btn-danger" onclick="deleteMistake(${m.id})" title="Delete">&#128465;&#65039;</button>
             </div>
           </div>
         `;
         grid.appendChild(card);
       });
-    }
-
-    function toggleForm() {
-      document.getElementById('mistakeForm').classList.toggle('hidden');
     }
 
     // JSON Backup & Import
@@ -952,6 +1437,10 @@
       a.download = `mistake-notebook-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      localStorage.setItem(CHANGES_KEY, '0');
+      backupBannerDismissed = false;
+      updateBackupBanner();
+      showToast('Backup exported!');
     }
 
     function importBackup(e) {
@@ -969,7 +1458,7 @@
           });
           tx.oncomplete = () => {
             loadAllMistakes();
-            alert(`Imported ${imported.length} mistake(s) successfully!`);
+            showToast(`Imported ${imported.length} mistake(s)!`);
           };
         } catch (err) {
           alert('Failed to import backup: ' + err.message);
@@ -993,24 +1482,69 @@
       fcActiveObjectUrls = [];
     }
 
-    function openFlashcardMode() {
-      const sourceList = getFilteredMistakes();
+    function openFlashcardMode(customDeck) {
+      const sourceList = Array.isArray(customDeck) ? customDeck : getFilteredMistakes();
       if (!sourceList.length) {
-        alert('No mistakes in the current filter to review!');
+        showToast('No mistakes in the current filter to review!');
         return;
       }
       fcDeck = [...sourceList];
       fcIndex = 0;
       fcRevealed = false;
       document.getElementById('flashcardModal').classList.remove('hidden');
-      document.addEventListener('keydown', handleFlashcardKeys);
+      showFlashcardCardView();
       renderFlashcard();
     }
 
     function closeFlashcardMode() {
       document.getElementById('flashcardModal').classList.add('hidden');
-      document.removeEventListener('keydown', handleFlashcardKeys);
       cleanupFlashcardUrls();
+    }
+
+    function showFlashcardCardView() {
+      document.getElementById('fcCardSurface').classList.remove('hidden');
+      document.getElementById('fcFooter').classList.remove('hidden');
+      document.getElementById('fcShuffleBtn').classList.remove('hidden');
+      document.getElementById('fcSummaryView').classList.add('hidden');
+    }
+
+    function showFlashcardSummary() {
+      const total = fcDeck.length;
+      const revised = fcDeck.filter((c) => c.revised).length;
+      const unrevised = total - revised;
+
+      document.getElementById('fcCounter').textContent = 'Summary';
+      document.getElementById('fcSumTotal').textContent = total;
+      document.getElementById('fcSumRevised').textContent = revised;
+      document.getElementById('fcSumUnrevised').textContent = unrevised;
+
+      const redrillBtn = document.getElementById('fcRedrillBtn');
+      if (unrevised > 0) {
+        redrillBtn.textContent = `🔁 Re-drill Unrevised (${unrevised})`;
+        redrillBtn.classList.remove('hidden');
+      } else {
+        redrillBtn.classList.add('hidden');
+      }
+
+      document.getElementById('fcCardSurface').classList.add('hidden');
+      document.getElementById('fcFooter').classList.add('hidden');
+      document.getElementById('fcShuffleBtn').classList.add('hidden');
+      document.getElementById('fcSummaryView').classList.remove('hidden');
+    }
+
+    function redrillUnrevised() {
+      const unrevisedCards = fcDeck.filter((c) => !c.revised);
+      if (!unrevisedCards.length) return;
+      fcDeck = [...unrevisedCards];
+      fcIndex = 0;
+      showFlashcardCardView();
+      renderFlashcard();
+    }
+
+    function restartFlashcardDeck() {
+      fcIndex = 0;
+      showFlashcardCardView();
+      shuffleFlashcards();
     }
 
     function renderFlashcard() {
@@ -1020,7 +1554,11 @@
 
       document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
       document.getElementById('fcPrevBtn').disabled = fcIndex === 0;
-      document.getElementById('fcNextBtn').disabled = fcIndex === fcDeck.length - 1;
+
+      const nextBtn = document.getElementById('fcNextBtn');
+      const isLast = fcIndex === fcDeck.length - 1;
+      nextBtn.disabled = false;
+      nextBtn.textContent = isLast ? 'Finish ✓' : 'Next →';
 
       document.getElementById('fcSubjectBadge').textContent = card.subject || 'General';
       document.getElementById('fcChapterText').textContent = card.chapter || 'Uncategorized';
@@ -1061,6 +1599,7 @@
       fcRevealed = false;
       document.getElementById('fcRevealPrompt').classList.remove('hidden');
       document.getElementById('fcAnswerSection').classList.add('hidden');
+      document.getElementById('fcCardSurface').scrollTop = 0;
     }
 
     function revealFlashcard() {
@@ -1071,7 +1610,11 @@
 
     function navigateFlashcard(step) {
       const next = fcIndex + step;
-      if (next >= 0 && next < fcDeck.length) {
+      if (next >= fcDeck.length) {
+        showFlashcardSummary();
+        return;
+      }
+      if (next >= 0) {
         fcIndex = next;
         renderFlashcard();
       }
@@ -1098,6 +1641,7 @@
       reviseBtn.textContent = nextState ? '✓ Revised' : '○ Mark Revised';
     }
 
+    // Fullscreen Image Zoom (works on both Main Grid and Flashcards)
     function zoomFlashcardImage(customSrc) {
       const src = customSrc || document.getElementById('fcQuestionImg').src;
       if (!src) return;
@@ -1105,22 +1649,60 @@
       document.getElementById('fcZoomOverlay').classList.remove('hidden');
     }
 
-    function handleFlashcardKeys(e) {
+    function closeZoomOverlay() {
+      document.getElementById('fcZoomOverlay').classList.add('hidden');
+    }
+
+    // Global Keyboard Handler (Esc works everywhere; Space/Arrows work in Flashcard Mode)
+    document.addEventListener('keydown', (e) => {
+      const zoomEl = document.getElementById('fcZoomOverlay');
+      const modalEl = document.getElementById('flashcardModal');
+      const summaryVisible = !document.getElementById('fcSummaryView').classList.contains('hidden');
+
       if (e.key === 'Escape') {
-        const zoomEl = document.getElementById('fcZoomOverlay');
         if (!zoomEl.classList.contains('hidden')) {
-          zoomEl.classList.add('hidden');
-        } else {
+          closeZoomOverlay();
+          return;
+        }
+        if (!modalEl.classList.contains('hidden')) {
           closeFlashcardMode();
+          return;
         }
       }
+
+      if (modalEl.classList.contains('hidden') || !zoomEl.classList.contains('hidden') || summaryVisible) {
+        return;
+      }
+
       if (e.key === ' ' && !fcRevealed) {
         e.preventDefault();
         revealFlashcard();
+      } else if (e.key === 'ArrowRight') {
+        navigateFlashcard(1);
+      } else if (e.key === 'ArrowLeft') {
+        navigateFlashcard(-1);
       }
-      if (e.key === 'ArrowRight') navigateFlashcard(1);
-      if (e.key === 'ArrowLeft') navigateFlashcard(-1);
-    }
+    });
+
+    // Touch Swipe Gestures for Flashcard Mode on Mobile
+    (function initSwipeGestures() {
+      const surface = document.getElementById('fcCardSurface');
+      surface.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        fcTouchStartX = e.touches[0].clientX;
+        fcTouchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      surface.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - fcTouchStartX;
+        const dy = e.changedTouches[0].clientY - fcTouchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) navigateFlashcard(1);
+          else navigateFlashcard(-1);
+        }
+      }, { passive: true });
+    })();
 
     // Boot
     (async function init() {
