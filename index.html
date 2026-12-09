@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Mistake Notebook PWA</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
       --bg: #0d0f14;
@@ -19,6 +24,7 @@
       --accent-hover: #ef4444;
       --green: #16a34a;
       --amber: #f59e0b;
+      --blue: #3b82f6;
     }
 
     * { box-sizing: border-box; }
@@ -43,7 +49,7 @@
     }
 
     .header-inner {
-      max-width: 1060px;
+      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -73,10 +79,10 @@
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -89,18 +95,16 @@
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-subtle { background: transparent; border-color: var(--border); color: var(--muted); }
     .btn-subtle:hover { color: var(--text); background: var(--surface-2); }
+    .btn-active { border-color: var(--accent); color: #fca5a5; background: rgba(220, 38, 38, 0.14); }
 
     main {
-      max-width: 1060px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 16px 16px 72px;
+      padding: 16px 16px 84px;
     }
 
-    /* Backup Reminder Banner */
-    .backup-banner {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
+    /* Banners (SW Update & Backup Safety Reminder) */
+    .banner {
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 14px;
@@ -109,9 +113,19 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
-    .backup-banner-actions { display: flex; gap: 8px; align-items: center; }
+    .backup-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+    .update-banner {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #bfdbfe;
+    }
+    .banner-actions { display: flex; gap: 8px; align-items: center; }
 
     /* Stats Bar */
     .stats-bar {
@@ -130,10 +144,11 @@
       border-radius: 12px;
       padding: 11px 14px;
     }
-    .stat-label { font-size: 0.74rem; color: var(--muted); }
-    .stat-value { font-size: 1.28rem; font-weight: 800; margin-top: 2px; }
+    .stat-label { font-size: 0.74rem; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+    .stat-value { font-size: 1.26rem; font-weight: 800; margin-top: 2px; }
+    .stat-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    /* Collapsible Log/Edit Panel */
+    /* Panels (Analytics + Log/Edit Form) */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -160,9 +175,72 @@
       gap: 8px;
     }
 
+    /* Compact Analytics Panel */
+    .analytics-insight {
+      background: rgba(220, 38, 38, 0.1);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: #fecaca;
+      margin-bottom: 14px;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .analytics-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .analytics-box h3 {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .bar-list { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row {
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background 0.12s;
+    }
+    .bar-row:hover { background: var(--surface-2); }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .bar-name { font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-count { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+    .bar-track {
+      height: 6px;
+      background: #1f2533;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #dc2626, #f59e0b);
+    }
+    .bar-fill.chapter-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .bar-fill.subject-fill { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+
+    /* Form Controls */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
     }
 
@@ -181,13 +259,20 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       font-family: inherit;
     }
-    textarea { resize: vertical; min-height: 82px; }
+    textarea { resize: vertical; min-height: 76px; }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
 
     .tag-picker {
@@ -307,18 +392,19 @@
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 9px;
+      gap: 8px;
       align-items: center;
       margin-bottom: 16px;
     }
     .toolbar input, .toolbar select {
       width: auto;
-      flex: 1 1 145px;
+      flex: 1 1 135px;
     }
 
+    /* Mistakes Grid */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 14px;
     }
 
@@ -330,7 +416,8 @@
       display: flex;
       flex-direction: column;
     }
-    .mistake-card.revised { border-color: rgba(34, 197, 94, 0.45); }
+    .mistake-card.is-due { border-color: rgba(239, 68, 68, 0.4); }
+    .mistake-card.is-scheduled { border-color: rgba(34, 197, 94, 0.38); }
 
     .card-img {
       width: 100%;
@@ -353,18 +440,47 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
+
+    .card-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 
     .badge {
       background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.3);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
+    }
+
+    .source-badge {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .due-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .due-pill.due {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .due-pill.ok {
+      background: rgba(22, 163, 74, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(22, 163, 74, 0.35);
     }
 
     .sol-view-btn {
@@ -373,31 +489,51 @@
       border: 1px solid rgba(34, 197, 94, 0.35);
       border-radius: 999px;
       padding: 3px 9px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
     }
     .sol-view-btn:hover { background: rgba(34, 197, 94, 0.25); }
 
     .chapter-title { font-weight: 700; font-size: 0.96rem; margin: 0; }
+
     .card-desc {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #cbd5e1;
       line-height: 1.45;
       white-space: pre-wrap;
     }
 
+    .card-rule {
+      background: rgba(22, 163, 74, 0.1);
+      border-left: 3px solid #22c55e;
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      color: #dcfce7;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+    .card-rule strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #86efac;
+      margin-bottom: 2px;
+    }
+
     .card-actions {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       margin-top: auto;
       padding-top: 9px;
       border-top: 1px solid var(--border);
     }
-    .card-actions button { justify-content: center; padding: 7px 10px; font-size: 0.79rem; }
+    .card-actions button { justify-content: center; padding: 7px 9px; font-size: 0.78rem; }
     .btn-grow { flex: 1; }
-    .btn-revised { background: rgba(22, 163, 74, 0.2); border-color: #16a34a; color: #86efac; }
+    .btn-revised { background: rgba(22, 163, 74, 0.18); border-color: #16a34a; color: #86efac; }
     .btn-edit { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.35); color: #93c5fd; }
     .btn-danger { background: rgba(220, 38, 38, 0.14); border-color: rgba(220, 38, 38, 0.35); color: #fca5a5; }
 
@@ -410,7 +546,7 @@
       border-radius: 14px;
     }
 
-    /* Toast Notification */
+    /* Toast Notification (supports Undo button & error tone) */
     .toast {
       position: fixed;
       bottom: 20px;
@@ -419,13 +555,32 @@
       background: #1f2533;
       color: #f8fafc;
       border: 1px solid #384156;
-      padding: 10px 16px;
-      border-radius: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
       font-size: 0.86rem;
       font-weight: 600;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
       z-index: 10001;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 92vw;
       animation: toastUp 0.2s ease-out;
+    }
+    .toast.toast-error {
+      background: #3f1519;
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .toast-action-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
     @keyframes toastUp {
       from { opacity: 0; transform: translate(-50%, 10px); }
@@ -437,10 +592,10 @@
       background: var(--accent);
       color: #ffffff;
       border: none;
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -465,7 +620,7 @@
       background: #141821;
       color: #f1f5f9;
       width: 100%;
-      max-width: 580px;
+      max-width: 600px;
       max-height: 92vh;
       border-radius: 16px;
       border: 1px solid #262c3a;
@@ -479,20 +634,31 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
+      padding: 11px 16px;
       background: #10131a;
       border-bottom: 1px solid #262c3a;
+      gap: 8px;
     }
 
-    .fc-counter { font-weight: 700; font-size: 0.95rem; color: #e2e8f0; }
+    .fc-header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fc-counter { font-weight: 700; font-size: 0.94rem; color: #e2e8f0; }
+    .fc-deck-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
     .fc-header-actions { display: flex; gap: 8px; }
 
     .fc-icon-btn {
       background: #1f2533;
       border: 1px solid #2f374a;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       color: #e2e8f0;
@@ -505,21 +671,31 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       touch-action: pan-y;
     }
 
-    .fc-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fc-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .fc-badge {
       background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.3);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
     }
     .fc-chapter { font-size: 0.92rem; font-weight: 600; color: #cbd5e1; }
+    .fc-box-badge {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      background: #10131a;
+      border: 1px solid #262c3a;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
 
     .fc-image-wrap {
       background: #0b0d12;
@@ -531,14 +707,14 @@
     }
     .fc-image-wrap img {
       max-width: 100%;
-      max-height: 310px;
+      max-height: 300px;
       object-fit: contain;
       display: block;
       margin: 0 auto;
     }
     .fc-zoom-hint {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: #94a3b8;
       padding: 5px;
       background: #10131a;
@@ -547,7 +723,7 @@
 
     .fc-reveal-box {
       width: 100%;
-      padding: 26px 16px;
+      padding: 24px 16px;
       border: 2px dashed #3b455b;
       border-radius: 12px;
       background: #10131a;
@@ -559,8 +735,8 @@
       transition: background 0.15s, border-color 0.15s;
     }
     .fc-reveal-box:hover { background: #181d29; border-color: #ef4444; }
-    .fc-reveal-title { font-weight: 700; font-size: 1rem; color: #f8fafc; }
-    .fc-reveal-sub { font-size: 0.8rem; color: #94a3b8; }
+    .fc-reveal-title { font-weight: 700; font-size: 0.98rem; color: #f8fafc; }
+    .fc-reveal-sub { font-size: 0.79rem; color: #94a3b8; }
 
     .fc-answer {
       display: flex;
@@ -578,22 +754,32 @@
       background: rgba(245, 158, 11, 0.14);
       color: #fcd34d;
       border: 1px solid rgba(245, 158, 11, 0.3);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 6px;
     }
 
-    .fc-note-box {
+    .fc-trap-box {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 4px solid #ef4444;
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #f1f5f9;
+    }
+    .fc-trap-box p, .fc-rule-box p { margin: 5px 0 0; white-space: pre-wrap; }
+
+    .fc-rule-box {
       background: rgba(22, 163, 74, 0.12);
       border-left: 4px solid #22c55e;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 8px;
-      font-size: 0.94rem;
-      line-height: 1.55;
-      color: #e2e8f0;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #dcfce7;
     }
-    .fc-note-box p { margin: 6px 0 0; white-space: pre-wrap; }
 
     .fc-solution-wrap {
       background: #10131a;
@@ -603,7 +789,7 @@
     }
     .fc-solution-wrap img {
       max-width: 100%;
-      max-height: 280px;
+      max-height: 270px;
       object-fit: contain;
       border-radius: 8px;
       margin: 8px auto 0;
@@ -613,34 +799,56 @@
 
     .fc-swipe-hint {
       text-align: center;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: #64748b;
       margin-top: auto;
       padding-top: 4px;
     }
 
     .fc-footer {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr 1fr;
-      gap: 8px;
-      padding: 12px 16px;
+      padding: 11px 16px;
       background: #10131a;
       border-top: 1px solid #262c3a;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .fc-nav-btn, .fc-revise-btn {
+    .fc-rate-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fc-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fc-btn {
       padding: 10px 8px;
       border-radius: 10px;
       border: 1px solid #2f374a;
       background: #1b212e;
       color: #f1f5f9;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
     }
-    .fc-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .fc-next-btn { background: #dc2626; color: #ffffff; border-color: #dc2626; }
-    .fc-revise-btn.is-revised { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+    .fc-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .fc-btn-missed {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .fc-btn-missed:hover { background: rgba(220, 38, 38, 0.3); }
+    .fc-btn-gotit {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+    .fc-btn-gotit:hover { background: #15803d; }
 
     /* Session Summary inside Flashcard Modal */
     .fc-summary {
@@ -697,59 +905,93 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <img src="./icon.svg" alt="Icon" />
+        <img src="./icon.svg" alt="Mistake Notebook icon" />
         <div>
           <h1>Mistake Notebook</h1>
-          <small>Offline PWA &bull; v4 Active Recall</small>
+          <small>Offline PWA &bull; v5 Spaced Repetition</small>
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn" id="toggleLogBtn" onclick="toggleFormPanel()">+ Log Mistake</button>
-        <button class="fc-trigger-btn" id="startFlashcardBtn" onclick="openFlashcardMode()">&#9889; Flashcards (0)</button>
-        <button class="btn" onclick="exportBackup()" title="Download JSON Backup">&#11015;&#65039; Backup</button>
-        <button class="btn" onclick="document.getElementById('importFile').click()" title="Import JSON Backup">&#11014;&#65039; Import</button>
-        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+        <button class="btn" id="toggleLogBtn" type="button">+ Log Mistake</button>
+        <button class="btn" id="toggleAnalyticsBtn" type="button" aria-expanded="false">&#128202; Analytics</button>
+        <button class="fc-trigger-btn" id="startDueFlashcardBtn" type="button">&#9889; Due Today (0)</button>
+        <button class="btn" id="exportBtn" type="button" title="Download JSON Backup">&#11015;&#65039; Backup</button>
+        <button class="btn" id="importTriggerBtn" type="button" title="Import JSON Backup">&#11014;&#65039; Import</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" />
       </div>
     </div>
   </header>
 
   <main>
+    <!-- Service Worker Update Toast Banner -->
+    <div id="swUpdateBanner" class="banner update-banner hidden" role="status">
+      <span>&#10024; New version of Mistake Notebook is ready.</span>
+      <div class="banner-actions">
+        <button class="btn btn-primary" id="swReloadBtn" type="button" style="padding: 6px 12px; font-size: 0.8rem;">Reload Now</button>
+        <button class="btn btn-subtle" id="swDismissBtn" type="button" style="padding: 5px 9px; font-size: 0.8rem;" aria-label="Dismiss update">&#10005;</button>
+      </div>
+    </div>
+
     <!-- Backup Safety Reminder -->
-    <div id="backupBanner" class="backup-banner hidden">
+    <div id="backupBanner" class="banner backup-banner hidden" role="status">
       <span id="backupBannerText">You have unsaved changes since your last backup.</span>
-      <div class="backup-banner-actions">
-        <button class="btn btn-primary" style="padding: 6px 11px; font-size: 0.8rem;" onclick="exportBackup()">Backup Now</button>
-        <button class="btn btn-subtle" style="padding: 5px 9px; font-size: 0.8rem;" onclick="dismissBackupBanner()" title="Dismiss">&#10005;</button>
+      <div class="banner-actions">
+        <button class="btn btn-primary" id="backupBannerBtn" type="button" style="padding: 6px 11px; font-size: 0.8rem;">Backup Now</button>
+        <button class="btn btn-subtle" id="dismissBackupBtn" type="button" style="padding: 5px 9px; font-size: 0.8rem;" aria-label="Dismiss backup reminder">&#10005;</button>
       </div>
     </div>
 
     <!-- Stats Bar -->
     <section class="stats-bar">
       <div class="stat-card">
-        <div class="stat-label">Total Logged</div>
+        <div class="stat-label"><span>Total Logged</span></div>
         <div class="stat-value" id="statTotal">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Unrevised</div>
-        <div class="stat-value" id="statUnrevised" style="color: #f87171;">0</div>
+        <div class="stat-label"><span>Due Today</span></div>
+        <div class="stat-value" id="statDue" style="color: #f87171;">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Revised</div>
-        <div class="stat-value" id="statRevised" style="color: #4ade80;">0</div>
+        <div class="stat-label"><span>Up to Date</span></div>
+        <div class="stat-value" id="statScheduled" style="color: #4ade80;">0</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Storage Used</div>
-        <div class="stat-value" id="statStorage" style="color: #93c5fd;">0 KB</div>
+      <div class="stat-card" id="storageCard">
+        <div class="stat-label"><span>Storage Used</span><span id="persistBadge"></span></div>
+        <div class="stat-value" id="statStorage" style="color: #93c5fd;">—</div>
+        <div class="stat-sub" id="statStorageSub">Checking quota...</div>
       </div>
     </section>
 
-    <!-- Collapsible Add / Edit Mistake Form (Collapsed by default) -->
+    <!-- Collapsible Compact Analytics Panel -->
+    <section id="analyticsPanel" class="panel hidden" aria-label="Mistake Analytics">
+      <h2 class="panel-title">
+        <span>&#128202; Weak-Spot Analytics</span>
+        <button class="btn btn-subtle" id="closeAnalyticsBtn" type="button">&#10005; Close</button>
+      </h2>
+      <div id="analyticsInsight" class="analytics-insight">Log mistakes with tags to see your top mark leaks.</div>
+      <div class="analytics-grid">
+        <div class="analytics-box">
+          <h3>Top Mistake Tags</h3>
+          <div id="analyticsTags" class="bar-list"></div>
+        </div>
+        <div class="analytics-box">
+          <h3>Weakest Chapters (Click to Filter)</h3>
+          <div id="analyticsChapters" class="bar-list"></div>
+        </div>
+        <div class="analytics-box">
+          <h3>By Subject</h3>
+          <div id="analyticsSubjects" class="bar-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Add / Edit Mistake Form -->
     <section id="formPanel" class="panel hidden">
       <h2 class="panel-title">
         <span id="formHeading">+ Log a New Mistake</span>
-        <button class="btn btn-subtle" type="button" onclick="closeFormPanel()">&#10005; Close</button>
+        <button class="btn btn-subtle" id="closeFormBtn" type="button">&#10005; Close</button>
       </h2>
-      <form id="mistakeForm" onsubmit="saveMistake(event)">
+      <form id="mistakeForm">
         <div class="form-grid">
           <div>
             <label for="subjectInput">Subject</label>
@@ -766,6 +1008,21 @@
             <input type="text" id="chapterInput" list="chapterSuggestions" placeholder="e.g., Rotational Motion, Chemical Bonding" required />
             <datalist id="chapterSuggestions"></datalist>
           </div>
+          <div>
+            <label for="sourceInput">Source (Optional)</label>
+            <select id="sourceInput">
+              <option value="">— None —</option>
+              <option value="Mock Test">Mock Test</option>
+              <option value="DPP">DPP</option>
+              <option value="PYQ">PYQ</option>
+              <option value="Class Notes">Class Notes</option>
+              <option value="Module / Book">Module / Book</option>
+            </select>
+          </div>
+          <div>
+            <label for="sourceLabelInput">Test / DPP Label (Optional)</label>
+            <input type="text" id="sourceLabelInput" placeholder="e.g., AITS-2, DPP #14, JEE 2024" maxlength="60" />
+          </div>
         </div>
 
         <div style="margin-top: 12px;">
@@ -773,41 +1030,47 @@
           <div class="tag-picker" id="tagPicker"></div>
         </div>
 
-        <div style="margin-top: 12px;">
-          <label for="descInput">What went wrong &amp; what is the concept trap?</label>
-          <textarea id="descInput" placeholder="Write the exact misconception, sign error, or formula condition you missed..." required></textarea>
+        <div class="notes-grid">
+          <div>
+            <label for="descInput">Mistake / Concept Trap</label>
+            <textarea id="descInput" placeholder="Why did you miss it? (sign error, wrong assumption, misread condition...)" required></textarea>
+          </div>
+          <div>
+            <label for="ruleInput">Rule / Correct Idea to Remember (Optional)</label>
+            <textarea id="ruleInput" placeholder="The exact rule, boundary condition, or takeaway to lock in..."></textarea>
+          </div>
         </div>
 
         <div class="photo-uploads">
-          <div id="qUploadBox" class="upload-box paste-active" onclick="setPasteTarget('question')">
+          <div id="qUploadBox" class="upload-box paste-active">
             <div class="upload-header">
               <label for="questionPhotoInput">Question / Mistake Photo</label>
               <span class="paste-pill" id="qPastePill">Ctrl+V Target</span>
             </div>
-            <input type="file" id="questionPhotoInput" accept="image/*" onchange="previewPhoto(this, 'question')" />
+            <input type="file" id="questionPhotoInput" accept="image/*" />
             <div id="qPreviewWrap" class="preview-wrap hidden">
               <img id="qPreview" class="upload-preview" alt="Question preview" />
-              <button type="button" class="remove-photo-btn" onclick="event.stopPropagation(); removePhoto('question')">&#10005; Remove Photo</button>
+              <button type="button" id="removeQPhotoBtn" class="remove-photo-btn">&#10005; Remove Photo</button>
             </div>
           </div>
 
-          <div id="sUploadBox" class="upload-box" onclick="setPasteTarget('solution')">
+          <div id="sUploadBox" class="upload-box">
             <div class="upload-header">
               <label for="solutionPhotoInput">Worked Solution Photo (Optional)</label>
               <span class="paste-pill" id="sPastePill">Click to Paste</span>
             </div>
-            <input type="file" id="solutionPhotoInput" accept="image/*" onchange="previewPhoto(this, 'solution')" />
+            <input type="file" id="solutionPhotoInput" accept="image/*" />
             <div id="sPreviewWrap" class="preview-wrap hidden">
               <img id="sPreview" class="upload-preview" alt="Solution preview" />
-              <button type="button" class="remove-photo-btn" onclick="event.stopPropagation(); removePhoto('solution')">&#10005; Remove Photo</button>
+              <button type="button" id="removeSPhotoBtn" class="remove-photo-btn">&#10005; Remove Photo</button>
             </div>
           </div>
         </div>
 
         <div class="form-footer">
-          <span class="paste-tip">&#128203; Tip: Press <strong>Ctrl + V</strong> to paste a screenshot straight into the highlighted photo box.</span>
+          <span class="paste-tip">&#128203; Tip: Press <strong>Ctrl + V</strong> to paste a screenshot into the highlighted photo box.</span>
           <div style="display: flex; gap: 8px;">
-            <button type="button" id="cancelEditBtn" class="btn hidden" onclick="cancelEdit()">Cancel Edit</button>
+            <button type="button" id="cancelEditBtn" class="btn hidden">Cancel Edit</button>
             <button type="submit" class="btn btn-primary" id="saveBtn">Save to Mistake Notebook</button>
           </div>
         </div>
@@ -816,8 +1079,8 @@
 
     <!-- Filter Toolbar -->
     <section class="toolbar">
-      <input type="text" id="searchInput" placeholder="Search chapter or notes..." oninput="renderMistakes()" />
-      <select id="filterSubject" onchange="renderMistakes()">
+      <input type="text" id="searchInput" placeholder="Search chapter, notes, or source..." aria-label="Search mistakes" />
+      <select id="filterSubject" aria-label="Filter by subject">
         <option value="ALL">All Subjects</option>
         <option value="Physics">Physics</option>
         <option value="Physical Chemistry">Physical Chemistry</option>
@@ -825,15 +1088,24 @@
         <option value="Organic Chemistry">Organic Chemistry</option>
         <option value="Mathematics">Mathematics</option>
       </select>
-      <select id="filterTag" onchange="renderMistakes()">
+      <select id="filterSource" aria-label="Filter by source">
+        <option value="ALL">All Sources</option>
+        <option value="Mock Test">Mock Test</option>
+        <option value="DPP">DPP</option>
+        <option value="PYQ">PYQ</option>
+        <option value="Class Notes">Class Notes</option>
+        <option value="Module / Book">Module / Book</option>
+      </select>
+      <select id="filterTag" aria-label="Filter by tag">
         <option value="ALL">All Tags</option>
       </select>
-      <select id="filterStatus" onchange="renderMistakes()">
+      <select id="filterStatus" aria-label="Filter by review status">
         <option value="ALL">All Status</option>
-        <option value="UNREVISED">Unrevised Only</option>
-        <option value="REVISED">Revised Only</option>
+        <option value="DUE">Due Today</option>
+        <option value="SCHEDULED">Up to Date</option>
       </select>
-      <button id="resetFiltersBtn" class="btn btn-subtle hidden" onclick="resetFilters()">&#8634; Reset</button>
+      <button id="drillFilteredBtn" class="btn" type="button" title="Practice all cards in the current filter">&#127183; Drill Filtered (0)</button>
+      <button id="resetFiltersBtn" class="btn btn-subtle hidden" type="button">&#8634; Reset</button>
     </section>
 
     <!-- Mistakes Grid -->
@@ -841,13 +1113,16 @@
   </main>
 
   <!-- Flashcard Review Modal -->
-  <div id="flashcardModal" class="fc-overlay hidden" role="dialog" aria-modal="true">
+  <div id="flashcardModal" class="fc-overlay hidden" role="dialog" aria-modal="true" aria-label="Flashcard Review">
     <div class="fc-container">
       <div class="fc-header">
-        <span id="fcCounter" class="fc-counter">1 / 1</span>
+        <div class="fc-header-left">
+          <span id="fcCounter" class="fc-counter">1 / 1</span>
+          <span id="fcDeckLabel" class="fc-deck-pill">Due Today</span>
+        </div>
         <div class="fc-header-actions">
-          <button id="fcShuffleBtn" class="fc-icon-btn" onclick="shuffleFlashcards()" title="Shuffle Deck">&#128256; Shuffle</button>
-          <button class="fc-icon-btn fc-close-btn" onclick="closeFlashcardMode()" title="Close">&#10005;</button>
+          <button id="fcShuffleBtn" class="fc-icon-btn" type="button" title="Shuffle Deck">&#128256; Shuffle</button>
+          <button id="fcCloseBtn" class="fc-icon-btn fc-close-btn" type="button" aria-label="Close Flashcards">&#10005;</button>
         </div>
       </div>
 
@@ -855,32 +1130,38 @@
       <div id="fcCardSurface" class="fc-card">
         <div class="fc-meta">
           <span id="fcSubjectBadge" class="fc-badge">Subject</span>
+          <span id="fcSourceBadge" class="source-badge hidden"></span>
           <span id="fcChapterText" class="fc-chapter">Chapter Name</span>
+          <span id="fcBoxBadge" class="fc-box-badge">New</span>
         </div>
 
-        <div id="fcQuestionWrap" class="fc-image-wrap" onclick="zoomFlashcardImage()">
+        <div id="fcQuestionWrap" class="fc-image-wrap">
           <img id="fcQuestionImg" src="" alt="Mistake question" />
           <span class="fc-zoom-hint">&#128269; Tap image to zoom</span>
         </div>
 
-        <button id="fcRevealPrompt" class="fc-reveal-box" onclick="revealFlashcard()">
-          <span class="fc-reveal-title">&#128065;&#65039; Tap to Reveal Trap &amp; Notes</span>
+        <button id="fcRevealPrompt" class="fc-reveal-box" type="button">
+          <span class="fc-reveal-title">&#128065;&#65039; Tap to Reveal Trap, Rule &amp; Solution</span>
           <span class="fc-reveal-sub">Recall why you missed this before checking (Spacebar)</span>
         </button>
 
         <div id="fcAnswerSection" class="fc-answer hidden">
           <div id="fcTagsRow" class="fc-tags"></div>
-          <div class="fc-note-box">
-            <strong>Mistake &amp; Concept Trap:</strong>
+          <div class="fc-trap-box">
+            <strong>Mistake / Concept Trap:</strong>
             <p id="fcNoteText"></p>
+          </div>
+          <div id="fcRuleWrap" class="fc-rule-box hidden">
+            <strong>Rule to Remember:</strong>
+            <p id="fcRuleText"></p>
           </div>
           <div id="fcSolutionWrap" class="fc-solution-wrap hidden">
             <strong>Worked Solution:</strong>
-            <img id="fcSolutionImg" src="" alt="Worked solution" onclick="zoomFlashcardImage(this.src)" />
+            <img id="fcSolutionImg" src="" alt="Worked solution" />
           </div>
         </div>
 
-        <div class="fc-swipe-hint">Swipe &larr; / &rarr; or use arrow keys &bull; Space to reveal</div>
+        <div class="fc-swipe-hint">Swipe &larr; / &rarr; or Arrow keys &bull; Space to reveal &bull; 1 = Missed, 2 = Got It</div>
       </div>
 
       <!-- Session Summary View -->
@@ -890,825 +1171,1657 @@
         <div class="fc-summary-grid">
           <div class="fc-sum-box">
             <div class="fc-sum-num" id="fcSumTotal">0</div>
-            <div class="fc-sum-lbl">Cards Reviewed</div>
+            <div class="fc-sum-lbl">Cards in Deck</div>
           </div>
           <div class="fc-sum-box">
-            <div class="fc-sum-num" id="fcSumRevised" style="color: #4ade80;">0</div>
-            <div class="fc-sum-lbl">Revised</div>
+            <div class="fc-sum-num" id="fcSumGotIt" style="color: #4ade80;">0</div>
+            <div class="fc-sum-lbl">Got It</div>
           </div>
           <div class="fc-sum-box">
-            <div class="fc-sum-num" id="fcSumUnrevised" style="color: #f87171;">0</div>
-            <div class="fc-sum-lbl">Still Unrevised</div>
+            <div class="fc-sum-num" id="fcSumMissed" style="color: #f87171;">0</div>
+            <div class="fc-sum-lbl">Missed Again</div>
           </div>
         </div>
         <div class="fc-summary-actions">
-          <button id="fcRedrillBtn" class="btn btn-primary hidden" onclick="redrillUnrevised()">&#128257; Re-drill Unrevised</button>
-          <button class="btn" onclick="restartFlashcardDeck()">&#128256; Restart Full Deck</button>
-          <button class="btn btn-subtle" onclick="closeFlashcardMode()">Done</button>
+          <button id="fcRedrillBtn" class="btn btn-primary hidden" type="button">&#128257; Re-drill Missed</button>
+          <button id="fcRestartBtn" class="btn" type="button">&#128256; Restart Deck</button>
+          <button id="fcDoneBtn" class="btn btn-subtle" type="button">Done</button>
         </div>
       </div>
 
       <!-- Bottom Controls -->
       <div id="fcFooter" class="fc-footer">
-        <button class="fc-nav-btn" id="fcPrevBtn" onclick="navigateFlashcard(-1)">&#8592; Prev</button>
-        <button class="fc-revise-btn" id="fcReviseBtn" onclick="toggleFlashcardRevised()">&#10003; Mark Revised</button>
-        <button class="fc-nav-btn fc-next-btn" id="fcNextBtn" onclick="navigateFlashcard(1)">Next &#8594;</button>
+        <div id="fcRateRow" class="fc-rate-row hidden">
+          <button class="fc-btn fc-btn-missed" id="fcMissedBtn" type="button">&#10005; Missed Again (1d)</button>
+          <button class="fc-btn fc-btn-gotit" id="fcGotItBtn" type="button">&#10003; Got It (+1d)</button>
+        </div>
+        <div class="fc-nav-row">
+          <button class="fc-btn" id="fcPrevBtn" type="button">&#8592; Prev</button>
+          <button class="fc-btn" id="fcNextBtn" type="button">Skip / Next &#8594;</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Fullscreen Image Zoom Overlay -->
-  <div id="fcZoomOverlay" class="fc-zoom-overlay hidden" onclick="closeZoomOverlay()">
+  <div id="fcZoomOverlay" class="fc-zoom-overlay hidden">
     <img id="fcZoomImg" src="" alt="Zoomed view" />
   </div>
 
   <!-- Toast Container -->
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastActionBtn" class="toast-action-btn hidden" type="button"></button>
+  </div>
 
   <script>
-    const DB_NAME = 'MistakeNotebookDB';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'mistakes';
-    const CHANGES_KEY = 'mn_changes_since_backup';
-    const AVAILABLE_TAGS = [
-      'Concept Gap',
-      'Silly Error',
-      'Calculation Error',
-      'Formula Forgotten',
-      'Misread Question',
-      'Time Pressure'
-    ];
+    (function () {
+      'use strict';
 
-    let db = null;
-    let allMistakes = [];
-    let selectedTags = new Set();
-    let pendingQuestionDataUrl = '';
-    let pendingSolutionDataUrl = '';
-    let editingId = null;
-    let activePasteTarget = 'question';
-    let toastTimer = null;
-    let backupBannerDismissed = false;
+      const DB_NAME = 'MistakeNotebookDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'mistakes';
+      const CHANGES_KEY = 'mn_changes_since_backup';
+      const LEITNER_DAYS = [1, 3, 7, 14, 30];
+      const DAY_MS = 86400000;
+      const VALID_SUBJECTS = [
+        'Physics',
+        'Physical Chemistry',
+        'Inorganic Chemistry',
+        'Organic Chemistry',
+        'Mathematics'
+      ];
+      const AVAILABLE_TAGS = [
+        'Concept Gap',
+        'Silly Error',
+        'Calculation Error',
+        'Formula Forgotten',
+        'Misread Question',
+        'Time Pressure'
+      ];
+      const VALID_SOURCES = ['', 'Mock Test', 'DPP', 'PYQ', 'Class Notes', 'Module / Book'];
 
-    // Flashcard state
-    let fcDeck = [];
-    let fcIndex = 0;
-    let fcRevealed = false;
-    let fcActiveObjectUrls = [];
-    let fcTouchStartX = 0;
-    let fcTouchStartY = 0;
+      let db = null;
+      let allMistakes = [];
+      let selectedTags = new Set();
+      let pendingQuestionDataUrl = '';
+      let pendingSolutionDataUrl = '';
+      let editingId = null;
+      let activePasteTarget = 'question';
+      let toastTimer = null;
+      let backupBannerDismissed = false;
+      let searchDebounceTimer = null;
+      let pendingDelete = null; // { record, timerId }
+      let waitingWorker = null;
 
-    // Register Service Worker
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('SW registration failed:', err);
-        });
-      });
-    }
+      // Flashcard state
+      let fcDeck = [];
+      let fcIndex = 0;
+      let fcRevealed = false;
+      let fcDeckModeLabel = 'Due Today';
+      let fcSessionGotIt = new Set();
+      let fcSessionMissed = new Set();
+      let fcActiveObjectUrls = [];
+      let fcTouchStartX = 0;
+      let fcTouchStartY = 0;
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
+      const $ = (id) => document.getElementById(id);
 
-    function initTagUI() {
-      const picker = document.getElementById('tagPicker');
-      const filterSelect = document.getElementById('filterTag');
-      AVAILABLE_TAGS.forEach((tag) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'tag-option';
-        chip.dataset.tag = tag;
-        chip.textContent = tag;
-        chip.onclick = () => {
-          if (selectedTags.has(tag)) {
-            selectedTags.delete(tag);
-            chip.classList.remove('selected');
-          } else {
-            selectedTags.add(tag);
-            chip.classList.add('selected');
+      // --- Date & Leitner Helpers ---
+      function startOfToday() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      }
+
+      function isCardDue(m) {
+        if (typeof m.nextDueAt === 'number' && Number.isFinite(m.nextDueAt)) {
+          return Date.now() >= m.nextDueAt;
+        }
+        // Backward-compatible with v4 records that only had boolean `revised`
+        return !m.revised;
+      }
+
+      function getNextIntervalDays(currentRevisionCount) {
+        const count = Number.isFinite(currentRevisionCount) ? Math.max(0, currentRevisionCount) : 0;
+        const idx = Math.min(count, LEITNER_DAYS.length - 1);
+        return LEITNER_DAYS[idx];
+      }
+
+      function formatDueLabel(m) {
+        if (isCardDue(m)) {
+          if (typeof m.nextDueAt === 'number' && m.nextDueAt < startOfToday()) {
+            const overdueDays = Math.max(1, Math.floor((startOfToday() - m.nextDueAt) / DAY_MS));
+            return { text: `Overdue ${overdueDays}d`, due: true };
           }
-        };
-        picker.appendChild(chip);
-
-        const opt = document.createElement('option');
-        opt.value = tag;
-        opt.textContent = tag;
-        filterSelect.appendChild(opt);
-      });
-    }
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME, { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          resolve(db);
-        };
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function loadAllMistakes() {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.getAll();
-        req.onsuccess = () => {
-          allMistakes = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          updateChapterSuggestions();
-          updateStorageStat();
-          updateBackupBanner();
-          renderMistakes();
-          resolve(allMistakes);
-        };
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function updateChapterSuggestions() {
-      const datalist = document.getElementById('chapterSuggestions');
-      const uniqueChapters = Array.from(
-        new Set(allMistakes.map((m) => (m.chapter || '').trim()).filter(Boolean))
-      ).sort((a, b) => a.localeCompare(b));
-      datalist.innerHTML = '';
-      uniqueChapters.forEach((ch) => {
-        const opt = document.createElement('option');
-        opt.value = ch;
-        datalist.appendChild(opt);
-      });
-    }
-
-    function formatBytes(bytes) {
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    }
-
-    function updateStorageStat() {
-      try {
-        const bytes = new Blob([JSON.stringify(allMistakes)]).size;
-        document.getElementById('statStorage').textContent = formatBytes(bytes);
-      } catch {
-        document.getElementById('statStorage').textContent = '—';
-      }
-    }
-
-    function recordDataChange() {
-      const current = parseInt(localStorage.getItem(CHANGES_KEY) || '0', 10);
-      localStorage.setItem(CHANGES_KEY, String(current + 1));
-      updateBackupBanner();
-    }
-
-    function updateBackupBanner() {
-      const banner = document.getElementById('backupBanner');
-      const changes = parseInt(localStorage.getItem(CHANGES_KEY) || '0', 10);
-      if (!backupBannerDismissed && allMistakes.length > 0 && changes >= 5) {
-        document.getElementById('backupBannerText').textContent =
-          `You've logged ${changes} change(s) since your last JSON backup — export a quick copy to keep your notes safe.`;
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-    }
-
-    function dismissBackupBanner() {
-      backupBannerDismissed = true;
-      document.getElementById('backupBanner').classList.add('hidden');
-    }
-
-    // Form Open / Close / Edit Mode
-    function toggleFormPanel() {
-      const panel = document.getElementById('formPanel');
-      if (panel.classList.contains('hidden')) {
-        panel.classList.remove('hidden');
-        document.getElementById('chapterInput').focus();
-      } else {
-        closeFormPanel();
-      }
-    }
-
-    function closeFormPanel() {
-      if (editingId !== null) resetFormState();
-      document.getElementById('formPanel').classList.add('hidden');
-    }
-
-    function resetFormState() {
-      editingId = null;
-      document.getElementById('mistakeForm').reset();
-      selectedTags.clear();
-      document.querySelectorAll('.tag-option').forEach((el) => el.classList.remove('selected'));
-      removePhoto('question', true);
-      removePhoto('solution', true);
-      setPasteTarget('question');
-      document.getElementById('formPanel').classList.remove('editing');
-      document.getElementById('formHeading').textContent = '+ Log a New Mistake';
-      document.getElementById('saveBtn').textContent = 'Save to Mistake Notebook';
-      document.getElementById('cancelEditBtn').classList.add('hidden');
-    }
-
-    function cancelEdit() {
-      resetFormState();
-      document.getElementById('formPanel').classList.add('hidden');
-    }
-
-    function startEditMistake(id) {
-      const item = allMistakes.find((m) => m.id === id);
-      if (!item) return;
-
-      resetFormState();
-      editingId = item.id;
-
-      document.getElementById('subjectInput').value = item.subject || 'Physics';
-      document.getElementById('chapterInput').value = item.chapter || '';
-      document.getElementById('descInput').value = item.description || item.mistake || '';
-
-      selectedTags = new Set(Array.isArray(item.tags) ? item.tags : []);
-      document.querySelectorAll('.tag-option').forEach((el) => {
-        el.classList.toggle('selected', selectedTags.has(el.dataset.tag));
-      });
-
-      if (item.image) {
-        pendingQuestionDataUrl = item.image;
-        document.getElementById('qPreview').src = item.image;
-        document.getElementById('qPreviewWrap').classList.remove('hidden');
-      }
-      if (item.solutionImage) {
-        pendingSolutionDataUrl = item.solutionImage;
-        document.getElementById('sPreview').src = item.solutionImage;
-        document.getElementById('sPreviewWrap').classList.remove('hidden');
+          return { text: 'Due Today', due: true };
+        }
+        if (typeof m.nextDueAt === 'number' && Number.isFinite(m.nextDueAt)) {
+          const daysLeft = Math.max(1, Math.ceil((m.nextDueAt - startOfToday()) / DAY_MS));
+          return { text: `In ${daysLeft}d (Box ${m.revisionCount || 1})`, due: false };
+        }
+        return { text: 'Revised', due: false };
       }
 
-      const panel = document.getElementById('formPanel');
-      panel.classList.remove('hidden');
-      panel.classList.add('editing');
-      document.getElementById('formHeading').textContent = '✎ Edit Mistake';
-      document.getElementById('saveBtn').textContent = 'Update Mistake';
-      document.getElementById('cancelEditBtn').classList.remove('hidden');
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+      // --- Toast Notifications (Info / Error / Undo) ---
+      function hideToast() {
+        $('toast').classList.add('hidden');
+        $('toastActionBtn').classList.add('hidden');
+        $('toastActionBtn').onclick = null;
+      }
 
-    // Photo Compression, Removal & Clipboard Paste
-    function setPasteTarget(target) {
-      activePasteTarget = target;
-      const qBox = document.getElementById('qUploadBox');
-      const sBox = document.getElementById('sUploadBox');
-      const qPill = document.getElementById('qPastePill');
-      const sPill = document.getElementById('sPastePill');
+      function showToast(msg, options = {}) {
+        const { isError = false, duration = 2600, actionLabel = '', onAction = null } = options;
+        const toast = $('toast');
+        const actionBtn = $('toastActionBtn');
 
-      qBox.classList.toggle('paste-active', target === 'question');
-      sBox.classList.toggle('paste-active', target === 'solution');
-      qPill.textContent = target === 'question' ? 'Ctrl+V Target' : 'Click to Paste';
-      sPill.textContent = target === 'solution' ? 'Ctrl+V Target' : 'Click to Paste';
-    }
+        $('toastText').textContent = msg;
+        toast.classList.toggle('toast-error', isError);
 
-    function compressImage(file, maxWidth = 1280, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+        if (actionLabel && typeof onAction === 'function') {
+          actionBtn.textContent = actionLabel;
+          actionBtn.classList.remove('hidden');
+          actionBtn.onclick = () => {
+            clearTimeout(toastTimer);
+            hideToast();
+            onAction();
           };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+        } else {
+          actionBtn.classList.add('hidden');
+          actionBtn.onclick = null;
+        }
 
-    async function applyPhotoFile(file, target) {
-      const compressed = await compressImage(file);
-      if (target === 'question') {
-        pendingQuestionDataUrl = compressed;
-        document.getElementById('qPreview').src = compressed;
-        document.getElementById('qPreviewWrap').classList.remove('hidden');
-      } else {
-        pendingSolutionDataUrl = compressed;
-        document.getElementById('sPreview').src = compressed;
-        document.getElementById('sPreviewWrap').classList.remove('hidden');
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(hideToast, duration);
       }
-    }
 
-    async function previewPhoto(input, target) {
-      const file = input.files && input.files[0];
-      if (!file) {
-        removePhoto(target, true);
-        return;
+      function handleTxError(err, fallbackMsg) {
+        console.error('IndexedDB error:', err);
+        const name = err && err.name ? err.name : '';
+        if (name === 'QuotaExceededError') {
+          showToast('Storage full! Export a backup and delete old entries/photos.', {
+            isError: true,
+            duration: 5000
+          });
+        } else {
+          showToast(fallbackMsg || 'Database error. Please try again.', {
+            isError: true,
+            duration: 4200
+          });
+        }
       }
-      await applyPhotoFile(file, target);
-    }
 
-    function removePhoto(target, silent = false) {
-      if (target === 'question') {
-        pendingQuestionDataUrl = '';
-        document.getElementById('questionPhotoInput').value = '';
-        document.getElementById('qPreview').src = '';
-        document.getElementById('qPreviewWrap').classList.add('hidden');
-      } else {
-        pendingSolutionDataUrl = '';
-        document.getElementById('solutionPhotoInput').value = '';
-        document.getElementById('sPreview').src = '';
-        document.getElementById('sPreviewWrap').classList.add('hidden');
-      }
-      if (!silent) showToast(target === 'question' ? 'Question photo removed' : 'Solution photo removed');
-    }
-
-    // Clipboard Paste Listener (Ctrl+V screenshots directly into form)
-    document.addEventListener('paste', async (e) => {
-      const formPanel = document.getElementById('formPanel');
-      if (formPanel.classList.contains('hidden')) return;
-
-      const items = e.clipboardData && e.clipboardData.items;
-      if (!items) return;
-
-      for (const item of items) {
-        if (item.type && item.type.startsWith('image/')) {
-          e.preventDefault();
-          const file = item.getAsFile();
-          if (!file) return;
-          const target = activePasteTarget;
-          await applyPhotoFile(file, target);
-          showToast(
-            target === 'question'
-              ? 'Pasted screenshot into Question Photo!'
-              : 'Pasted screenshot into Solution Photo!'
-          );
-          // Auto-advance paste target to solution if empty so two rapid pastes fill both slots
-          if (target === 'question' && !pendingSolutionDataUrl) {
-            setPasteTarget('solution');
+      // --- Storage Persistence & Quota Estimate ---
+      async function initStorageHealth() {
+        let persisted = false;
+        try {
+          if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+            persisted = await navigator.storage.persisted();
+            if (!persisted && typeof navigator.storage.persist === 'function') {
+              persisted = await navigator.storage.persist();
+            }
           }
+        } catch (err) {
+          console.warn('Storage persist check failed:', err);
+        }
+        $('persistBadge').textContent = persisted ? '🔒 Protected' : '';
+        await updateStorageStat();
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      async function updateStorageStat() {
+        try {
+          if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+            const { usage = 0, quota = 0 } = await navigator.storage.estimate();
+            $('statStorage').textContent = formatBytes(usage);
+            if (quota > 0) {
+              const pct = ((usage / quota) * 100).toFixed(1);
+              $('statStorageSub').textContent = `${pct}% of ${formatBytes(quota)} quota`;
+            } else {
+              $('statStorageSub').textContent = 'Browser IndexedDB';
+            }
+            return;
+          }
+        } catch (err) {
+          console.warn('Storage estimate failed:', err);
+        }
+        $('statStorage').textContent = `${allMistakes.length} items`;
+        $('statStorageSub').textContent = 'Local IndexedDB';
+      }
+
+      // --- Service Worker Registration + Update Toast ---
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+
+        window.addEventListener('load', async () => {
+          try {
+            const reg = await navigator.serviceWorker.register('./sw.js');
+
+            function showUpdatePrompt(worker) {
+              waitingWorker = worker;
+              $('swUpdateBanner').classList.remove('hidden');
+            }
+
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              showUpdatePrompt(reg.waiting);
+            }
+
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showUpdatePrompt(newWorker);
+                }
+              });
+            });
+          } catch (err) {
+            console.warn('SW registration failed:', err);
+          }
+        });
+      }
+
+      // --- IndexedDB Layer (100% compatible with MistakeNotebookDB v1) ---
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains(STORE_NAME)) {
+              database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            db = e.target.result;
+            resolve(db);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function loadAllMistakes() {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            allMistakes = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            updateChapterSuggestions();
+            updateBackupBanner();
+            updateStorageStat();
+            renderMistakes();
+            if (!$('analyticsPanel').classList.contains('hidden')) {
+              renderAnalytics();
+            }
+            resolve(allMistakes);
+          };
+          req.onerror = () => {
+            handleTxError(req.error, 'Could not load mistakes from local database.');
+            reject(req.error);
+          };
+        });
+      }
+
+      function updateChapterSuggestions() {
+        const datalist = $('chapterSuggestions');
+        const seen = new Map();
+        allMistakes.forEach((m) => {
+          const ch = String(m.chapter || '').trim();
+          if (!ch) return;
+          const key = ch.toLowerCase();
+          if (!seen.has(key)) seen.set(key, ch);
+        });
+        const sorted = Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+        datalist.replaceChildren();
+        sorted.forEach((ch) => {
+          const opt = document.createElement('option');
+          opt.value = ch;
+          datalist.appendChild(opt);
+        });
+      }
+
+      // --- Backup Counter ---
+      function recordDataChange(count = 1) {
+        const current = parseInt(localStorage.getItem(CHANGES_KEY) || '0', 10);
+        localStorage.setItem(CHANGES_KEY, String(current + count));
+        updateBackupBanner();
+      }
+
+      function updateBackupBanner() {
+        const banner = $('backupBanner');
+        const changes = parseInt(localStorage.getItem(CHANGES_KEY) || '0', 10);
+        if (!backupBannerDismissed && allMistakes.length > 0 && changes >= 5) {
+          $('backupBannerText').textContent =
+            `You've made ${changes} change(s) since your last JSON backup — export a quick copy to protect your notebook.`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // --- Sanitization Helpers ---
+      function isSafeImageDataUrl(val) {
+        if (!val) return true;
+        if (typeof val !== 'string') return false;
+        const trimmed = val.trim();
+        if (!trimmed) return true;
+        // Allow raster base64 data URLs only (blocks svg+xml / javascript: XSS)
+        return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed);
+      }
+
+      function sanitizeImportedRecord(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+
+        let id = null;
+        if (typeof raw.id === 'number' && Number.isFinite(raw.id)) {
+          id = raw.id;
+        } else if (typeof raw.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(raw.id.trim())) {
+          const asNum = Number(raw.id.trim());
+          id = Number.isFinite(asNum) && String(asNum) === raw.id.trim() ? asNum : raw.id.trim();
+        }
+        if (id === null) return null;
+
+        const image = typeof raw.image === 'string' ? raw.image.trim() : '';
+        const solutionImage = typeof raw.solutionImage === 'string' ? raw.solutionImage.trim() : '';
+        if (!isSafeImageDataUrl(image) || !isSafeImageDataUrl(solutionImage)) {
+          return null;
+        }
+
+        const subjectRaw = String(raw.subject || 'Physics').trim();
+        const subject = VALID_SUBJECTS.includes(subjectRaw) ? subjectRaw : subjectRaw.slice(0, 40) || 'Physics';
+        const chapter = String(raw.chapter || 'Uncategorized').trim().slice(0, 120);
+        const description = String(raw.description ?? raw.mistake ?? raw.note ?? '').trim().slice(0, 5000);
+        const ruleToRemember = String(raw.ruleToRemember || '').trim().slice(0, 5000);
+
+        const sourceRaw = String(raw.source || '').trim();
+        const source = VALID_SOURCES.includes(sourceRaw) ? sourceRaw : '';
+        const sourceLabel = String(raw.sourceLabel || '').trim().slice(0, 60);
+
+        const tags = Array.isArray(raw.tags)
+          ? raw.tags
+              .map((t) => String(t || '').trim().slice(0, 40))
+              .filter(Boolean)
+              .slice(0, 20)
+          : [];
+
+        const createdAt =
+          typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now();
+        const updatedAt =
+          typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) ? raw.updatedAt : createdAt;
+
+        const revisionCount =
+          typeof raw.revisionCount === 'number' && Number.isFinite(raw.revisionCount)
+            ? Math.max(0, Math.floor(raw.revisionCount))
+            : raw.revised
+              ? 1
+              : 0;
+
+        const lastRevisedAt =
+          typeof raw.lastRevisedAt === 'number' && Number.isFinite(raw.lastRevisedAt)
+            ? raw.lastRevisedAt
+            : null;
+
+        const nextDueAt =
+          typeof raw.nextDueAt === 'number' && Number.isFinite(raw.nextDueAt)
+            ? raw.nextDueAt
+            : null;
+
+        return {
+          id,
+          subject,
+          chapter,
+          description,
+          ruleToRemember,
+          source,
+          sourceLabel,
+          tags,
+          image,
+          solutionImage,
+          revised: Boolean(raw.revised),
+          revisionCount,
+          lastRevisedAt,
+          nextDueAt,
+          createdAt,
+          updatedAt
+        };
+      }
+
+      // --- Tag Chips UI ---
+      function initTagUI() {
+        const picker = $('tagPicker');
+        const filterSelect = $('filterTag');
+        AVAILABLE_TAGS.forEach((tag) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'tag-option';
+          chip.dataset.tag = tag;
+          chip.setAttribute('aria-pressed', 'false');
+          chip.textContent = tag;
+          chip.addEventListener('click', () => {
+            if (selectedTags.has(tag)) {
+              selectedTags.delete(tag);
+              chip.classList.remove('selected');
+              chip.setAttribute('aria-pressed', 'false');
+            } else {
+              selectedTags.add(tag);
+              chip.classList.add('selected');
+              chip.setAttribute('aria-pressed', 'true');
+            }
+          });
+          picker.appendChild(chip);
+
+          const opt = document.createElement('option');
+          opt.value = tag;
+          opt.textContent = tag;
+          filterSelect.appendChild(opt);
+        });
+      }
+
+      // --- Form Open / Close / Edit Mode ---
+      function openFormPanel() {
+        $('formPanel').classList.remove('hidden');
+        $('chapterInput').focus();
+      }
+
+      function toggleFormPanel() {
+        const panel = $('formPanel');
+        if (panel.classList.contains('hidden')) {
+          openFormPanel();
+        } else {
+          closeFormPanel();
+        }
+      }
+
+      function closeFormPanel() {
+        if (editingId !== null) resetFormState();
+        $('formPanel').classList.add('hidden');
+      }
+
+      function resetFormState() {
+        editingId = null;
+        $('mistakeForm').reset();
+        selectedTags.clear();
+        document.querySelectorAll('#tagPicker .tag-option').forEach((el) => {
+          el.classList.remove('selected');
+          el.setAttribute('aria-pressed', 'false');
+        });
+        removePhoto('question', true);
+        removePhoto('solution', true);
+        setPasteTarget('question');
+        $('formPanel').classList.remove('editing');
+        $('formHeading').textContent = '+ Log a New Mistake';
+        $('saveBtn').textContent = 'Save to Mistake Notebook';
+        $('cancelEditBtn').classList.add('hidden');
+      }
+
+      function startEditMistake(id) {
+        const item = allMistakes.find((m) => m.id === id);
+        if (!item) return;
+
+        resetFormState();
+        editingId = item.id;
+
+        $('subjectInput').value = VALID_SUBJECTS.includes(item.subject) ? item.subject : 'Physics';
+        $('chapterInput').value = item.chapter || '';
+        $('sourceInput').value = VALID_SOURCES.includes(item.source || '') ? item.source || '' : '';
+        $('sourceLabelInput').value = item.sourceLabel || '';
+        $('descInput').value = item.description || item.mistake || '';
+        $('ruleInput').value = item.ruleToRemember || '';
+
+        selectedTags = new Set(Array.isArray(item.tags) ? item.tags : []);
+        document.querySelectorAll('#tagPicker .tag-option').forEach((el) => {
+          const active = selectedTags.has(el.dataset.tag);
+          el.classList.toggle('selected', active);
+          el.setAttribute('aria-pressed', String(active));
+        });
+
+        if (item.image && isSafeImageDataUrl(item.image)) {
+          pendingQuestionDataUrl = item.image;
+          $('qPreview').src = item.image;
+          $('qPreviewWrap').classList.remove('hidden');
+        }
+        if (item.solutionImage && isSafeImageDataUrl(item.solutionImage)) {
+          pendingSolutionDataUrl = item.solutionImage;
+          $('sPreview').src = item.solutionImage;
+          $('sPreviewWrap').classList.remove('hidden');
+        }
+
+        const panel = $('formPanel');
+        panel.classList.remove('hidden');
+        panel.classList.add('editing');
+        $('formHeading').textContent = '✎ Edit Mistake';
+        $('saveBtn').textContent = 'Update Mistake';
+        $('cancelEditBtn').classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // --- Photo Compression, Removal & Clipboard Paste ---
+      function setPasteTarget(target) {
+        activePasteTarget = target;
+        $('qUploadBox').classList.toggle('paste-active', target === 'question');
+        $('sUploadBox').classList.toggle('paste-active', target === 'solution');
+        $('qPastePill').textContent = target === 'question' ? 'Ctrl+V Target' : 'Click to Paste';
+        $('sPastePill').textContent = target === 'solution' ? 'Ctrl+V Target' : 'Click to Paste';
+      }
+
+      function compressImage(file, maxWidth = 1280, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function applyPhotoFile(file, target) {
+        try {
+          const compressed = await compressImage(file);
+          if (target === 'question') {
+            pendingQuestionDataUrl = compressed;
+            $('qPreview').src = compressed;
+            $('qPreviewWrap').classList.remove('hidden');
+          } else {
+            pendingSolutionDataUrl = compressed;
+            $('sPreview').src = compressed;
+            $('sPreviewWrap').classList.remove('hidden');
+          }
+        } catch (err) {
+          console.error('Image compression failed:', err);
+          showToast('Could not read that image file.', { isError: true });
+        }
+      }
+
+      function removePhoto(target, silent = false) {
+        if (target === 'question') {
+          pendingQuestionDataUrl = '';
+          $('questionPhotoInput').value = '';
+          $('qPreview').src = '';
+          $('qPreviewWrap').classList.add('hidden');
+        } else {
+          pendingSolutionDataUrl = '';
+          $('solutionPhotoInput').value = '';
+          $('sPreview').src = '';
+          $('sPreviewWrap').classList.add('hidden');
+        }
+        if (!silent) showToast(target === 'question' ? 'Question photo removed' : 'Solution photo removed');
+      }
+
+      // --- CRUD Operations with Full Transaction Error Handling ---
+      function saveMistake(e) {
+        e.preventDefault();
+        const existing = editingId !== null ? allMistakes.find((m) => m.id === editingId) : null;
+        const isEdit = Boolean(existing);
+        const now = Date.now();
+
+        const record = {
+          id: isEdit ? existing.id : now,
+          subject: $('subjectInput').value,
+          chapter: $('chapterInput').value.trim(),
+          source: $('sourceInput').value,
+          sourceLabel: $('sourceLabelInput').value.trim(),
+          description: $('descInput').value.trim(),
+          ruleToRemember: $('ruleInput').value.trim(),
+          tags: Array.from(selectedTags),
+          image: pendingQuestionDataUrl,
+          solutionImage: pendingSolutionDataUrl,
+          revised: isEdit ? Boolean(existing.revised) : false,
+          revisionCount: isEdit ? (existing.revisionCount || 0) : 0,
+          lastRevisedAt: isEdit ? (existing.lastRevisedAt || null) : null,
+          nextDueAt: isEdit ? (existing.nextDueAt ?? null) : startOfToday(),
+          createdAt: isEdit ? (existing.createdAt || now) : now,
+          updatedAt: now
+        };
+
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = async () => {
+          recordDataChange();
+          resetFormState();
+          $('formPanel').classList.add('hidden');
+          await loadAllMistakes();
+          showToast(isEdit ? 'Mistake updated!' : 'Saved to Mistake Notebook!');
+        };
+        tx.onerror = () => handleTxError(tx.error, 'Failed to save mistake.');
+        tx.onabort = () => handleTxError(tx.error, 'Save aborted — check browser storage.');
+      }
+
+      function rateMistake(id, gotIt, silentToast = false) {
+        const item = allMistakes.find((m) => m.id === id);
+        if (!item) return null;
+
+        const now = Date.now();
+        const nextCount = gotIt ? (item.revisionCount || 0) + 1 : 0;
+        const days = gotIt
+          ? LEITNER_DAYS[Math.min(nextCount - 1, LEITNER_DAYS.length - 1)]
+          : 1;
+
+        item.revisionCount = nextCount;
+        item.lastRevisedAt = now;
+        item.nextDueAt = startOfToday() + days * DAY_MS;
+        item.revised = Boolean(gotIt);
+        item.updatedAt = now;
+
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => {
+          recordDataChange();
+          renderMistakes();
+          if (!$('analyticsPanel').classList.contains('hidden')) renderAnalytics();
+          if (!silentToast) {
+            showToast(gotIt ? `Scheduled for +${days}d (Box ${nextCount})` : 'Reset to review again in 1d');
+          }
+        };
+        tx.onerror = () => handleTxError(tx.error, 'Could not save review progress.');
+        tx.onabort = () => handleTxError(tx.error, 'Review update aborted.');
+        return { days, nextCount };
+      }
+
+      // Soft-delete with 5-second Undo toast
+      function commitPendingDelete() {
+        if (!pendingDelete) return;
+        const { record, timerId } = pendingDelete;
+        clearTimeout(timerId);
+        pendingDelete = null;
+
+        if (!db) return;
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(record.id);
+        tx.oncomplete = () => {
+          recordDataChange();
+          updateStorageStat();
+        };
+        tx.onerror = () => {
+          // Restore on failure
+          allMistakes.push(record);
+          allMistakes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderMistakes();
+          handleTxError(tx.error, 'Could not delete mistake.');
+        };
+        tx.onabort = () => handleTxError(tx.error, 'Delete aborted.');
+      }
+
+      function requestDeleteMistake(id) {
+        // Finalize any earlier pending deletion first
+        if (pendingDelete) commitPendingDelete();
+
+        const idx = allMistakes.findIndex((m) => m.id === id);
+        if (idx === -1) return;
+
+        const [removed] = allMistakes.splice(idx, 1);
+        if (editingId === id) closeFormPanel();
+
+        updateChapterSuggestions();
+        renderMistakes();
+        if (!$('analyticsPanel').classList.contains('hidden')) renderAnalytics();
+
+        const timerId = setTimeout(() => {
+          commitPendingDelete();
+        }, 5000);
+
+        pendingDelete = { record: removed, timerId };
+
+        showToast('Mistake deleted', {
+          duration: 5000,
+          actionLabel: 'Undo',
+          onAction: () => {
+            if (!pendingDelete || pendingDelete.record.id !== removed.id) return;
+            clearTimeout(pendingDelete.timerId);
+            allMistakes.push(pendingDelete.record);
+            allMistakes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            pendingDelete = null;
+            updateChapterSuggestions();
+            renderMistakes();
+            if (!$('analyticsPanel').classList.contains('hidden')) renderAnalytics();
+            showToast('Deletion undone');
+          }
+        });
+      }
+
+      // --- Filtering ---
+      function hasActiveFilters() {
+        return (
+          $('searchInput').value.trim() !== '' ||
+          $('filterSubject').value !== 'ALL' ||
+          $('filterSource').value !== 'ALL' ||
+          $('filterTag').value !== 'ALL' ||
+          $('filterStatus').value !== 'ALL'
+        );
+      }
+
+      function resetFilters() {
+        $('searchInput').value = '';
+        $('filterSubject').value = 'ALL';
+        $('filterSource').value = 'ALL';
+        $('filterTag').value = 'ALL';
+        $('filterStatus').value = 'ALL';
+        renderMistakes();
+      }
+
+      function getFilteredMistakes() {
+        const q = $('searchInput').value.trim().toLowerCase();
+        const subj = $('filterSubject').value;
+        const src = $('filterSource').value;
+        const tag = $('filterTag').value;
+        const status = $('filterStatus').value;
+
+        return allMistakes.filter((m) => {
+          if (subj !== 'ALL' && m.subject !== subj) return false;
+          if (src !== 'ALL' && (m.source || '') !== src) return false;
+          if (tag !== 'ALL' && !(Array.isArray(m.tags) && m.tags.includes(tag))) return false;
+          const due = isCardDue(m);
+          if (status === 'DUE' && !due) return false;
+          if (status === 'SCHEDULED' && due) return false;
+          if (q) {
+            const hay = [
+              m.subject,
+              m.chapter,
+              m.source,
+              m.sourceLabel,
+              m.description || m.mistake || '',
+              m.ruleToRemember || '',
+              (m.tags || []).join(' ')
+            ]
+              .join(' ')
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      // --- Safe DOM Rendering for Mistake Cards (No innerHTML / No inline onclick) ---
+      function buildMistakeCardElement(m) {
+        const dueInfo = formatDueLabel(m);
+        const card = document.createElement('article');
+        card.className = `mistake-card ${dueInfo.due ? 'is-due' : 'is-scheduled'}`;
+        card.dataset.id = String(m.id);
+
+        if (m.image && isSafeImageDataUrl(m.image)) {
+          const img = document.createElement('img');
+          img.className = 'card-img';
+          img.src = m.image;
+          img.alt = `${m.subject || 'Mistake'} question photo`;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.dataset.action = 'zoom-question';
+          card.appendChild(img);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+
+        // Top badges row
+        const topRow = document.createElement('div');
+        topRow.className = 'card-top';
+
+        const badgesWrap = document.createElement('div');
+        badgesWrap.className = 'card-badges';
+
+        const subjBadge = document.createElement('span');
+        subjBadge.className = 'badge';
+        subjBadge.textContent = m.subject || 'General';
+        badgesWrap.appendChild(subjBadge);
+
+        if (m.source || m.sourceLabel) {
+          const srcBadge = document.createElement('span');
+          srcBadge.className = 'source-badge';
+          srcBadge.textContent = [m.source, m.sourceLabel].filter(Boolean).join(' • ');
+          badgesWrap.appendChild(srcBadge);
+        }
+
+        const duePill = document.createElement('span');
+        duePill.className = `due-pill ${dueInfo.due ? 'due' : 'ok'}`;
+        duePill.textContent = dueInfo.text;
+        badgesWrap.appendChild(duePill);
+
+        topRow.appendChild(badgesWrap);
+
+        if (m.solutionImage && isSafeImageDataUrl(m.solutionImage)) {
+          const solBtn = document.createElement('button');
+          solBtn.type = 'button';
+          solBtn.className = 'sol-view-btn';
+          solBtn.dataset.action = 'zoom-solution';
+          solBtn.textContent = '👁️ Solution';
+          topRow.appendChild(solBtn);
+        }
+        body.appendChild(topRow);
+
+        // Chapter heading
+        const title = document.createElement('h3');
+        title.className = 'chapter-title';
+        title.textContent = m.chapter || 'Uncategorized';
+        body.appendChild(title);
+
+        // Tags
+        if (Array.isArray(m.tags) && m.tags.length > 0) {
+          const tagsWrap = document.createElement('div');
+          tagsWrap.className = 'fc-tags';
+          m.tags.forEach((tag) => {
+            const pill = document.createElement('span');
+            pill.className = 'fc-tag-pill';
+            pill.textContent = tag;
+            tagsWrap.appendChild(pill);
+          });
+          body.appendChild(tagsWrap);
+        }
+
+        // Mistake description
+        const desc = document.createElement('p');
+        desc.className = 'card-desc';
+        desc.textContent = m.description || m.mistake || '';
+        body.appendChild(desc);
+
+        // Rule to Remember (optional)
+        if (m.ruleToRemember) {
+          const ruleBox = document.createElement('div');
+          ruleBox.className = 'card-rule';
+          const ruleLabel = document.createElement('strong');
+          ruleLabel.textContent = 'Rule to Remember';
+          const ruleText = document.createElement('span');
+          ruleText.textContent = m.ruleToRemember;
+          ruleBox.appendChild(ruleLabel);
+          ruleBox.appendChild(ruleText);
+          body.appendChild(ruleBox);
+        }
+
+        // Actions row
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const nextDays = getNextIntervalDays(m.revisionCount || 0);
+        const reviewBtn = document.createElement('button');
+        reviewBtn.type = 'button';
+        reviewBtn.className = `btn btn-grow ${dueInfo.due ? '' : 'btn-revised'}`;
+        reviewBtn.dataset.action = 'quick-gotit';
+        reviewBtn.textContent = dueInfo.due ? `✓ Got It (+${nextDays}d)` : `✓ Reviewed (+${nextDays}d)`;
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn btn-edit';
+        editBtn.dataset.action = 'edit';
+        editBtn.title = 'Edit Mistake';
+        editBtn.textContent = '✎ Edit';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger';
+        delBtn.dataset.action = 'delete';
+        delBtn.title = 'Delete Mistake';
+        delBtn.setAttribute('aria-label', 'Delete Mistake');
+        delBtn.textContent = '🗑️';
+
+        actions.appendChild(reviewBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        body.appendChild(actions);
+
+        card.appendChild(body);
+        return card;
+      }
+
+      function renderMistakes() {
+        const total = allMistakes.length;
+        const dueTotal = allMistakes.filter(isCardDue).length;
+        $('statTotal').textContent = total;
+        $('statDue').textContent = dueTotal;
+        $('statScheduled').textContent = total - dueTotal;
+
+        const filtered = getFilteredMistakes();
+        const dueFiltered = filtered.filter(isCardDue);
+
+        $('startDueFlashcardBtn').textContent = `⚡ Due Today (${dueFiltered.length})`;
+        $('drillFilteredBtn').textContent = `🃏 Drill Filtered (${filtered.length})`;
+        $('resetFiltersBtn').classList.toggle('hidden', !hasActiveFilters());
+
+        const grid = $('cardsGrid');
+        grid.replaceChildren();
+
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.style.gridColumn = '1 / -1';
+          empty.textContent =
+            total === 0
+              ? 'No mistakes logged yet. Click "+ Log Mistake" above to add your first entry!'
+              : 'No mistakes match your current filter. Click "Reset" to view all entries.';
+          grid.appendChild(empty);
           return;
         }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach((m) => frag.appendChild(buildMistakeCardElement(m)));
+        grid.appendChild(frag);
       }
-    });
 
-    async function saveMistake(e) {
-      e.preventDefault();
-      const existing = editingId !== null ? allMistakes.find((m) => m.id === editingId) : null;
-      const isEdit = Boolean(existing);
-
-      const record = {
-        id: isEdit ? existing.id : Date.now(),
-        subject: document.getElementById('subjectInput').value,
-        chapter: document.getElementById('chapterInput').value.trim(),
-        description: document.getElementById('descInput').value.trim(),
-        tags: Array.from(selectedTags),
-        image: pendingQuestionDataUrl,
-        solutionImage: pendingSolutionDataUrl,
-        revised: isEdit ? Boolean(existing.revised) : false,
-        createdAt: isEdit ? existing.createdAt : Date.now(),
-        updatedAt: Date.now()
-      };
-
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(record);
-      tx.oncomplete = async () => {
-        recordDataChange();
-        resetFormState();
-        document.getElementById('formPanel').classList.add('hidden');
-        await loadAllMistakes();
-        showToast(isEdit ? 'Mistake updated!' : 'Saved to Mistake Notebook!');
-      };
-    }
-
-    function toggleRevised(id, forcedState) {
-      const item = allMistakes.find((m) => m.id === id);
-      if (!item) return;
-      item.revised = typeof forcedState === 'boolean' ? forcedState : !item.revised;
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(item);
-      tx.oncomplete = () => renderMistakes();
-    }
-
-    function deleteMistake(id) {
-      if (!confirm('Delete this mistake permanently?')) return;
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(id);
-      tx.oncomplete = () => {
-        if (editingId === id) cancelEdit();
-        recordDataChange();
-        loadAllMistakes();
-        showToast('Mistake deleted');
-      };
-    }
-
-    function viewMistakePhoto(id, type) {
-      const item = allMistakes.find((m) => m.id === id);
-      if (!item) return;
-      const src = type === 'solution' ? item.solutionImage : item.image;
-      if (src) zoomFlashcardImage(src);
-    }
-
-    // Filtering
-    function hasActiveFilters() {
-      return (
-        document.getElementById('searchInput').value.trim() !== '' ||
-        document.getElementById('filterSubject').value !== 'ALL' ||
-        document.getElementById('filterTag').value !== 'ALL' ||
-        document.getElementById('filterStatus').value !== 'ALL'
-      );
-    }
-
-    function resetFilters() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('filterSubject').value = 'ALL';
-      document.getElementById('filterTag').value = 'ALL';
-      document.getElementById('filterStatus').value = 'ALL';
-      renderMistakes();
-    }
-
-    function getFilteredMistakes() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const subj = document.getElementById('filterSubject').value;
-      const tag = document.getElementById('filterTag').value;
-      const status = document.getElementById('filterStatus').value;
-
-      return allMistakes.filter((m) => {
-        if (subj !== 'ALL' && m.subject !== subj) return false;
-        if (tag !== 'ALL' && !(Array.isArray(m.tags) && m.tags.includes(tag))) return false;
-        if (status === 'REVISED' && !m.revised) return false;
-        if (status === 'UNREVISED' && m.revised) return false;
-        if (q) {
-          const hay = `${m.subject} ${m.chapter} ${m.description || m.mistake || ''} ${(m.tags || []).join(' ')}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+      // --- Compact Analytics Panel ---
+      function renderBarList(container, items, fillClass, onSelect) {
+        container.replaceChildren();
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.style.color = '#64748b';
+          empty.style.fontSize = '0.82rem';
+          empty.textContent = 'No data yet.';
+          container.appendChild(empty);
+          return;
         }
-        return true;
-      });
-    }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+        const maxVal = items[0].count || 1;
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'bar-row';
+          row.addEventListener('click', () => onSelect(item));
 
-    function renderMistakes() {
-      const total = allMistakes.length;
-      const revisedCount = allMistakes.filter((m) => m.revised).length;
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statRevised').textContent = revisedCount;
-      document.getElementById('statUnrevised').textContent = total - revisedCount;
+          const meta = document.createElement('div');
+          meta.className = 'bar-meta';
 
-      const filtered = getFilteredMistakes();
-      document.getElementById('startFlashcardBtn').textContent = `⚡ Flashcards (${filtered.length})`;
-      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasActiveFilters());
+          const nameEl = document.createElement('span');
+          nameEl.className = 'bar-name';
+          nameEl.textContent = item.label;
 
-      const grid = document.getElementById('cardsGrid');
-      grid.innerHTML = '';
+          const countEl = document.createElement('span');
+          countEl.className = 'bar-count';
+          countEl.textContent = item.rightText;
 
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">
-          ${total === 0
-            ? 'No mistakes logged yet. Click <strong>+ Log Mistake</strong> above to add your first entry!'
-            : 'No mistakes match your current filter. Click <strong>Reset</strong> to view all entries.'}
-        </div>`;
-        return;
-      }
+          meta.appendChild(nameEl);
+          meta.appendChild(countEl);
 
-      filtered.forEach((m) => {
-        const card = document.createElement('article');
-        card.className = `mistake-card ${m.revised ? 'revised' : ''}`;
+          const track = document.createElement('div');
+          track.className = 'bar-track';
 
-        const tagsHtml = (m.tags || [])
-          .map((t) => `<span class="fc-tag-pill">${escapeHtml(t)}</span>`)
-          .join('');
+          const fill = document.createElement('div');
+          fill.className = `bar-fill ${fillClass || ''}`;
+          fill.style.width = `${Math.max(6, Math.round((item.count / maxVal) * 100))}%`;
+          track.appendChild(fill);
 
-        const imgHtml = m.image
-          ? `<img class="card-img" src="${m.image}" alt="Mistake photo" onclick="viewMistakePhoto(${m.id}, 'question')" />`
-          : '';
-
-        const solBtn = m.solutionImage
-          ? `<button type="button" class="sol-view-btn" onclick="viewMistakePhoto(${m.id}, 'solution')">&#128065;&#65039; View Solution</button>`
-          : '';
-
-        card.innerHTML = `
-          ${imgHtml}
-          <div class="card-body">
-            <div class="card-top">
-              <span class="badge">${escapeHtml(m.subject)}</span>
-              ${solBtn}
-            </div>
-            <h3 class="chapter-title">${escapeHtml(m.chapter)}</h3>
-            <div class="fc-tags">${tagsHtml}</div>
-            <p class="card-desc">${escapeHtml(m.description || m.mistake || '')}</p>
-            <div class="card-actions">
-              <button class="btn btn-grow ${m.revised ? 'btn-revised' : ''}" onclick="toggleRevised(${m.id})">
-                ${m.revised ? '&#10003; Revised' : '&#9675; Mark Revised'}
-              </button>
-              <button class="btn btn-edit" onclick="startEditMistake(${m.id})" title="Edit">&#9998; Edit</button>
-              <button class="btn btn-danger" onclick="deleteMistake(${m.id})" title="Delete">&#128465;&#65039;</button>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    // JSON Backup & Import
-    function exportBackup() {
-      const dataStr = JSON.stringify(allMistakes, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `mistake-notebook-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      localStorage.setItem(CHANGES_KEY, '0');
-      backupBannerDismissed = false;
-      updateBackupBanner();
-      showToast('Backup exported!');
-    }
-
-    function importBackup(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const imported = JSON.parse(reader.result);
-          if (!Array.isArray(imported)) throw new Error('Invalid backup format');
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          imported.forEach((item) => {
-            if (item && item.id) store.put(item);
-          });
-          tx.oncomplete = () => {
-            loadAllMistakes();
-            showToast(`Imported ${imported.length} mistake(s)!`);
-          };
-        } catch (err) {
-          alert('Failed to import backup: ' + err.message);
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-
-    // --- Flashcard Review Mode ---
-    function getSafeImageUrl(imgData) {
-      if (!imgData) return '';
-      if (typeof imgData === 'string') return imgData;
-      const url = URL.createObjectURL(imgData);
-      fcActiveObjectUrls.push(url);
-      return url;
-    }
-
-    function cleanupFlashcardUrls() {
-      fcActiveObjectUrls.forEach((url) => URL.revokeObjectURL(url));
-      fcActiveObjectUrls = [];
-    }
-
-    function openFlashcardMode(customDeck) {
-      const sourceList = Array.isArray(customDeck) ? customDeck : getFilteredMistakes();
-      if (!sourceList.length) {
-        showToast('No mistakes in the current filter to review!');
-        return;
-      }
-      fcDeck = [...sourceList];
-      fcIndex = 0;
-      fcRevealed = false;
-      document.getElementById('flashcardModal').classList.remove('hidden');
-      showFlashcardCardView();
-      renderFlashcard();
-    }
-
-    function closeFlashcardMode() {
-      document.getElementById('flashcardModal').classList.add('hidden');
-      cleanupFlashcardUrls();
-    }
-
-    function showFlashcardCardView() {
-      document.getElementById('fcCardSurface').classList.remove('hidden');
-      document.getElementById('fcFooter').classList.remove('hidden');
-      document.getElementById('fcShuffleBtn').classList.remove('hidden');
-      document.getElementById('fcSummaryView').classList.add('hidden');
-    }
-
-    function showFlashcardSummary() {
-      const total = fcDeck.length;
-      const revised = fcDeck.filter((c) => c.revised).length;
-      const unrevised = total - revised;
-
-      document.getElementById('fcCounter').textContent = 'Summary';
-      document.getElementById('fcSumTotal').textContent = total;
-      document.getElementById('fcSumRevised').textContent = revised;
-      document.getElementById('fcSumUnrevised').textContent = unrevised;
-
-      const redrillBtn = document.getElementById('fcRedrillBtn');
-      if (unrevised > 0) {
-        redrillBtn.textContent = `🔁 Re-drill Unrevised (${unrevised})`;
-        redrillBtn.classList.remove('hidden');
-      } else {
-        redrillBtn.classList.add('hidden');
-      }
-
-      document.getElementById('fcCardSurface').classList.add('hidden');
-      document.getElementById('fcFooter').classList.add('hidden');
-      document.getElementById('fcShuffleBtn').classList.add('hidden');
-      document.getElementById('fcSummaryView').classList.remove('hidden');
-    }
-
-    function redrillUnrevised() {
-      const unrevisedCards = fcDeck.filter((c) => !c.revised);
-      if (!unrevisedCards.length) return;
-      fcDeck = [...unrevisedCards];
-      fcIndex = 0;
-      showFlashcardCardView();
-      renderFlashcard();
-    }
-
-    function restartFlashcardDeck() {
-      fcIndex = 0;
-      showFlashcardCardView();
-      shuffleFlashcards();
-    }
-
-    function renderFlashcard() {
-      cleanupFlashcardUrls();
-      const card = fcDeck[fcIndex];
-      if (!card) return;
-
-      document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
-      document.getElementById('fcPrevBtn').disabled = fcIndex === 0;
-
-      const nextBtn = document.getElementById('fcNextBtn');
-      const isLast = fcIndex === fcDeck.length - 1;
-      nextBtn.disabled = false;
-      nextBtn.textContent = isLast ? 'Finish ✓' : 'Next →';
-
-      document.getElementById('fcSubjectBadge').textContent = card.subject || 'General';
-      document.getElementById('fcChapterText').textContent = card.chapter || 'Uncategorized';
-
-      const qImgEl = document.getElementById('fcQuestionImg');
-      const qWrap = document.getElementById('fcQuestionWrap');
-      const qUrl = getSafeImageUrl(card.image);
-      qImgEl.src = qUrl;
-      qWrap.classList.toggle('hidden', !qUrl);
-
-      const noteContent = card.description || card.mistake || card.note || 'No notes written for this entry.';
-      document.getElementById('fcNoteText').textContent = noteContent;
-
-      const tagsRow = document.getElementById('fcTagsRow');
-      tagsRow.innerHTML = '';
-      if (Array.isArray(card.tags) && card.tags.length) {
-        card.tags.forEach((tag) => {
-          const span = document.createElement('span');
-          span.className = 'fc-tag-pill';
-          span.textContent = tag;
-          tagsRow.appendChild(span);
+          row.appendChild(meta);
+          row.appendChild(track);
+          container.appendChild(row);
         });
       }
 
-      const solWrap = document.getElementById('fcSolutionWrap');
-      const solImg = document.getElementById('fcSolutionImg');
-      if (card.solutionImage) {
-        solImg.src = getSafeImageUrl(card.solutionImage);
-        solWrap.classList.remove('hidden');
-      } else {
-        solWrap.classList.add('hidden');
+      function renderAnalytics() {
+        const total = allMistakes.length;
+        if (total === 0) {
+          $('analyticsInsight').textContent = 'Log a few mistakes with tags and chapters to unlock weak-spot insights.';
+          renderBarList($('analyticsTags'), [], '', () => {});
+          renderBarList($('analyticsChapters'), [], 'chapter-fill', () => {});
+          renderBarList($('analyticsSubjects'), [], 'subject-fill', () => {});
+          return;
+        }
+
+        // Tag counts
+        const tagCounts = new Map();
+        let totalTagAssignments = 0;
+        allMistakes.forEach((m) => {
+          (m.tags || []).forEach((t) => {
+            tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+            totalTagAssignments += 1;
+          });
+        });
+        const topTags = Array.from(tagCounts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6)
+          .map(([tag, count]) => ({
+            key: tag,
+            label: tag,
+            count,
+            pct: totalTagAssignments ? Math.round((count / totalTagAssignments) * 100) : 0,
+            rightText: `${count} (${totalTagAssignments ? Math.round((count / totalTagAssignments) * 100) : 0}%)`
+          }));
+
+        // Chapter counts (case-insensitive grouping)
+        const chapMap = new Map();
+        allMistakes.forEach((m) => {
+          const raw = String(m.chapter || 'Uncategorized').trim() || 'Uncategorized';
+          const key = raw.toLowerCase();
+          if (!chapMap.has(key)) chapMap.set(key, { label: raw, count: 0, due: 0 });
+          const entry = chapMap.get(key);
+          entry.count += 1;
+          if (isCardDue(m)) entry.due += 1;
+        });
+        const weakChapters = Array.from(chapMap.values())
+          .sort((a, b) => b.count - a.count || b.due - a.due)
+          .slice(0, 6)
+          .map((c) => ({
+            key: c.label,
+            label: c.label,
+            count: c.count,
+            due: c.due,
+            rightText: `${c.count} total • ${c.due} due`
+          }));
+
+        // Subject counts
+        const subjMap = new Map();
+        allMistakes.forEach((m) => {
+          const s = m.subject || 'Other';
+          if (!subjMap.has(s)) subjMap.set(s, { label: s, count: 0, due: 0 });
+          const entry = subjMap.get(s);
+          entry.count += 1;
+          if (isCardDue(m)) entry.due += 1;
+        });
+        const topSubjects = Array.from(subjMap.values())
+          .sort((a, b) => b.count - a.count)
+          .map((s) => ({
+            key: s.label,
+            label: s.label,
+            count: s.count,
+            rightText: `${s.count} (${s.due} due)`
+          }));
+
+        // Actionable Insight Line
+        const insights = [];
+        if (topTags.length) {
+          insights.push(`Top leak: ${topTags[0].label} (${topTags[0].pct}% of tagged errors)`);
+        }
+        if (weakChapters.length) {
+          insights.push(`Weakest chapter: ${weakChapters[0].label} (${weakChapters[0].count} logged, ${weakChapters[0].due} due)`);
+        }
+        $('analyticsInsight').textContent = insights.length
+          ? `${insights.join(' • ')}. Click any row below to filter.`
+          : 'Add mistake-type tags to your entries to see where you lose the most marks.';
+
+        renderBarList($('analyticsTags'), topTags, '', (item) => {
+          $('filterTag').value = AVAILABLE_TAGS.includes(item.key) ? item.key : 'ALL';
+          renderMistakes();
+          showToast(`Filtered by tag: ${item.label}`);
+        });
+
+        renderBarList($('analyticsChapters'), weakChapters, 'chapter-fill', (item) => {
+          $('searchInput').value = item.label;
+          renderMistakes();
+          showToast(`Filtered by chapter: ${item.label}`);
+        });
+
+        renderBarList($('analyticsSubjects'), topSubjects, 'subject-fill', (item) => {
+          if (VALID_SUBJECTS.includes(item.key)) {
+            $('filterSubject').value = item.key;
+            renderMistakes();
+            showToast(`Filtered by subject: ${item.label}`);
+          }
+        });
       }
 
-      const reviseBtn = document.getElementById('fcReviseBtn');
-      reviseBtn.classList.toggle('is-revised', Boolean(card.revised));
-      reviseBtn.textContent = card.revised ? '✓ Revised' : '○ Mark Revised';
-
-      fcRevealed = false;
-      document.getElementById('fcRevealPrompt').classList.remove('hidden');
-      document.getElementById('fcAnswerSection').classList.add('hidden');
-      document.getElementById('fcCardSurface').scrollTop = 0;
-    }
-
-    function revealFlashcard() {
-      fcRevealed = true;
-      document.getElementById('fcRevealPrompt').classList.add('hidden');
-      document.getElementById('fcAnswerSection').classList.remove('hidden');
-    }
-
-    function navigateFlashcard(step) {
-      const next = fcIndex + step;
-      if (next >= fcDeck.length) {
-        showFlashcardSummary();
-        return;
+      function toggleAnalyticsPanel() {
+        const panel = $('analyticsPanel');
+        const btn = $('toggleAnalyticsBtn');
+        const opening = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !opening);
+        btn.classList.toggle('btn-active', opening);
+        btn.setAttribute('aria-expanded', String(opening));
+        if (opening) renderAnalytics();
       }
-      if (next >= 0) {
-        fcIndex = next;
+
+      // --- Merge-Aware, Sanitized JSON Backup & Import ---
+      function exportBackup() {
+        const dataStr = JSON.stringify(allMistakes, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mistake-notebook-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        localStorage.setItem(CHANGES_KEY, '0');
+        backupBannerDismissed = false;
+        updateBackupBanner();
+        showToast('Backup exported!');
+      }
+
+      function importBackup(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed)) throw new Error('Backup file must be a JSON array.');
+
+            const existingMap = new Map(allMistakes.map((m) => [m.id, m]));
+            const toWrite = [];
+            let added = 0;
+            let updated = 0;
+            let skippedOlder = 0;
+            let rejected = 0;
+
+            for (const raw of parsed) {
+              const clean = sanitizeImportedRecord(raw);
+              if (!clean) {
+                rejected += 1;
+                continue;
+              }
+              const existing = existingMap.get(clean.id);
+              if (!existing) {
+                toWrite.push(clean);
+                existingMap.set(clean.id, clean);
+                added += 1;
+              } else {
+                const existingTs = existing.updatedAt || existing.createdAt || 0;
+                const incomingTs = clean.updatedAt || clean.createdAt || 0;
+                if (incomingTs > existingTs) {
+                  toWrite.push(clean);
+                  existingMap.set(clean.id, clean);
+                  updated += 1;
+                } else {
+                  skippedOlder += 1;
+                }
+              }
+            }
+
+            if (!toWrite.length) {
+              showToast(
+                rejected > 0
+                  ? `Nothing imported (${skippedOlder} up to date, ${rejected} invalid).`
+                  : `All ${skippedOlder} entries are already up to date.`
+              );
+              return;
+            }
+
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            toWrite.forEach((item) => store.put(item));
+            tx.oncomplete = async () => {
+              recordDataChange(added + updated);
+              await loadAllMistakes();
+              const parts = [`${added} added`, `${updated} updated`];
+              if (skippedOlder) parts.push(`${skippedOlder} older kept`);
+              if (rejected) parts.push(`${rejected} invalid skipped`);
+              showToast(`Import complete: ${parts.join(', ')}.`, { duration: 4000 });
+            };
+            tx.onerror = () => handleTxError(tx.error, 'Import failed while writing to database.');
+            tx.onabort = () => handleTxError(tx.error, 'Import aborted — storage may be full.');
+          } catch (err) {
+            showToast(`Import failed: ${err.message}`, { isError: true, duration: 4200 });
+          }
+        };
+        reader.onerror = () => showToast('Could not read the selected file.', { isError: true });
+        reader.readAsText(file);
+        e.target.value = '';
+      }
+
+      // --- Flashcard Review Mode (Leitner Spaced Repetition) ---
+      function getSafeImageUrl(imgData) {
+        if (!imgData) return '';
+        if (typeof imgData === 'string') return isSafeImageDataUrl(imgData) ? imgData : '';
+        const url = URL.createObjectURL(imgData);
+        fcActiveObjectUrls.push(url);
+        return url;
+      }
+
+      function cleanupFlashcardUrls() {
+        fcActiveObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+        fcActiveObjectUrls = [];
+      }
+
+      function openFlashcardMode(mode = 'due') {
+        const filtered = getFilteredMistakes();
+        if (!filtered.length) {
+          showToast('No mistakes in the current filter to review!');
+          return;
+        }
+
+        let deck = [];
+        if (mode === 'due') {
+          const dueCards = filtered.filter(isCardDue);
+          if (dueCards.length > 0) {
+            deck = dueCards;
+            fcDeckModeLabel = 'Due Today';
+          } else {
+            deck = filtered;
+            fcDeckModeLabel = 'All Filtered';
+            showToast('All due cards caught up! Drilling filtered deck.');
+          }
+        } else {
+          deck = filtered;
+          fcDeckModeLabel = 'Filtered Deck';
+        }
+
+        fcDeck = [...deck];
+        fcIndex = 0;
+        fcRevealed = false;
+        fcSessionGotIt = new Set();
+        fcSessionMissed = new Set();
+
+        $('fcDeckLabel').textContent = fcDeckModeLabel;
+        $('flashcardModal').classList.remove('hidden');
+        showFlashcardCardView();
         renderFlashcard();
       }
-    }
 
-    function shuffleFlashcards() {
-      for (let i = fcDeck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+      function closeFlashcardMode() {
+        $('flashcardModal').classList.add('hidden');
+        cleanupFlashcardUrls();
       }
-      fcIndex = 0;
-      renderFlashcard();
-    }
 
-    function toggleFlashcardRevised() {
-      const card = fcDeck[fcIndex];
-      if (!card) return;
-      const nextState = !card.revised;
-      card.revised = nextState;
-      toggleRevised(card.id, nextState);
+      function showFlashcardCardView() {
+        $('fcCardSurface').classList.remove('hidden');
+        $('fcFooter').classList.remove('hidden');
+        $('fcShuffleBtn').classList.remove('hidden');
+        $('fcSummaryView').classList.add('hidden');
+      }
 
-      const reviseBtn = document.getElementById('fcReviseBtn');
-      reviseBtn.classList.toggle('is-revised', nextState);
-      reviseBtn.textContent = nextState ? '✓ Revised' : '○ Mark Revised';
-    }
+      function showFlashcardSummary() {
+        const total = fcDeck.length;
+        const gotIt = fcSessionGotIt.size;
+        const missed = fcSessionMissed.size;
 
-    // Fullscreen Image Zoom (works on both Main Grid and Flashcards)
-    function zoomFlashcardImage(customSrc) {
-      const src = customSrc || document.getElementById('fcQuestionImg').src;
-      if (!src) return;
-      document.getElementById('fcZoomImg').src = src;
-      document.getElementById('fcZoomOverlay').classList.remove('hidden');
-    }
+        $('fcCounter').textContent = 'Summary';
+        $('fcSumTotal').textContent = total;
+        $('fcSumGotIt').textContent = gotIt;
+        $('fcSumMissed').textContent = missed;
 
-    function closeZoomOverlay() {
-      document.getElementById('fcZoomOverlay').classList.add('hidden');
-    }
-
-    // Global Keyboard Handler (Esc works everywhere; Space/Arrows work in Flashcard Mode)
-    document.addEventListener('keydown', (e) => {
-      const zoomEl = document.getElementById('fcZoomOverlay');
-      const modalEl = document.getElementById('flashcardModal');
-      const summaryVisible = !document.getElementById('fcSummaryView').classList.contains('hidden');
-
-      if (e.key === 'Escape') {
-        if (!zoomEl.classList.contains('hidden')) {
-          closeZoomOverlay();
-          return;
+        const redrillBtn = $('fcRedrillBtn');
+        if (missed > 0) {
+          redrillBtn.textContent = `🔁 Re-drill Missed (${missed})`;
+          redrillBtn.classList.remove('hidden');
+        } else {
+          redrillBtn.classList.add('hidden');
         }
-        if (!modalEl.classList.contains('hidden')) {
-          closeFlashcardMode();
-          return;
+
+        $('fcCardSurface').classList.add('hidden');
+        $('fcFooter').classList.add('hidden');
+        $('fcShuffleBtn').classList.add('hidden');
+        $('fcSummaryView').classList.remove('hidden');
+      }
+
+      function redrillMissed() {
+        const missedCards = fcDeck.filter((c) => fcSessionMissed.has(c.id));
+        if (!missedCards.length) return;
+        fcDeck = [...missedCards];
+        fcIndex = 0;
+        fcSessionGotIt = new Set();
+        fcSessionMissed = new Set();
+        $('fcDeckLabel').textContent = 'Re-drill Missed';
+        showFlashcardCardView();
+        renderFlashcard();
+      }
+
+      function restartFlashcardDeck() {
+        fcIndex = 0;
+        fcSessionGotIt = new Set();
+        fcSessionMissed = new Set();
+        showFlashcardCardView();
+        shuffleFlashcards();
+      }
+
+      function renderFlashcard() {
+        cleanupFlashcardUrls();
+        const card = fcDeck[fcIndex];
+        if (!card) return;
+
+        $('fcCounter').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
+        $('fcPrevBtn').disabled = fcIndex === 0;
+        $('fcNextBtn').textContent = fcIndex === fcDeck.length - 1 ? 'Finish ✓' : 'Skip / Next →';
+
+        $('fcSubjectBadge').textContent = card.subject || 'General';
+        $('fcChapterText').textContent = card.chapter || 'Uncategorized';
+
+        const srcBadge = $('fcSourceBadge');
+        if (card.source || card.sourceLabel) {
+          srcBadge.textContent = [card.source, card.sourceLabel].filter(Boolean).join(' • ');
+          srcBadge.classList.remove('hidden');
+        } else {
+          srcBadge.classList.add('hidden');
         }
+
+        const boxCount = card.revisionCount || 0;
+        $('fcBoxBadge').textContent = boxCount > 0 ? `Box ${boxCount}` : 'New';
+
+        const nextDays = getNextIntervalDays(boxCount);
+        $('fcGotItBtn').textContent = `✓ Got It (+${nextDays}d)`;
+        $('fcMissedBtn').textContent = '✕ Missed Again (1d)';
+
+        const qImgEl = $('fcQuestionImg');
+        const qWrap = $('fcQuestionWrap');
+        const qUrl = getSafeImageUrl(card.image);
+        qImgEl.src = qUrl;
+        qWrap.classList.toggle('hidden', !qUrl);
+
+        $('fcNoteText').textContent =
+          card.description || card.mistake || card.note || 'No trap notes written for this entry.';
+
+        const ruleWrap = $('fcRuleWrap');
+        if (card.ruleToRemember) {
+          $('fcRuleText').textContent = card.ruleToRemember;
+          ruleWrap.classList.remove('hidden');
+        } else {
+          ruleWrap.classList.add('hidden');
+        }
+
+        const tagsRow = $('fcTagsRow');
+        tagsRow.replaceChildren();
+        if (Array.isArray(card.tags) && card.tags.length) {
+          card.tags.forEach((tag) => {
+            const span = document.createElement('span');
+            span.className = 'fc-tag-pill';
+            span.textContent = tag;
+            tagsRow.appendChild(span);
+          });
+        }
+
+        const solWrap = $('fcSolutionWrap');
+        const solImg = $('fcSolutionImg');
+        const solUrl = getSafeImageUrl(card.solutionImage);
+        if (solUrl) {
+          solImg.src = solUrl;
+          solWrap.classList.remove('hidden');
+        } else {
+          solImg.src = '';
+          solWrap.classList.add('hidden');
+        }
+
+        fcRevealed = false;
+        $('fcRevealPrompt').classList.remove('hidden');
+        $('fcAnswerSection').classList.add('hidden');
+        $('fcRateRow').classList.add('hidden');
+        $('fcCardSurface').scrollTop = 0;
       }
 
-      if (modalEl.classList.contains('hidden') || !zoomEl.classList.contains('hidden') || summaryVisible) {
-        return;
+      function revealFlashcard() {
+        fcRevealed = true;
+        $('fcRevealPrompt').classList.add('hidden');
+        $('fcAnswerSection').classList.remove('hidden');
+        $('fcRateRow').classList.remove('hidden');
       }
 
-      if (e.key === ' ' && !fcRevealed) {
-        e.preventDefault();
-        revealFlashcard();
-      } else if (e.key === 'ArrowRight') {
+      function rateCurrentFlashcard(gotIt) {
+        const card = fcDeck[fcIndex];
+        if (!card) return;
+
+        rateMistake(card.id, gotIt, true);
+        if (gotIt) {
+          fcSessionGotIt.add(card.id);
+          fcSessionMissed.delete(card.id);
+        } else {
+          fcSessionMissed.add(card.id);
+          fcSessionGotIt.delete(card.id);
+        }
         navigateFlashcard(1);
-      } else if (e.key === 'ArrowLeft') {
-        navigateFlashcard(-1);
       }
-    });
 
-    // Touch Swipe Gestures for Flashcard Mode on Mobile
-    (function initSwipeGestures() {
-      const surface = document.getElementById('fcCardSurface');
-      surface.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        fcTouchStartX = e.touches[0].clientX;
-        fcTouchStartY = e.touches[0].clientY;
-      }, { passive: true });
-
-      surface.addEventListener('touchend', (e) => {
-        if (!e.changedTouches.length) return;
-        const dx = e.changedTouches[0].clientX - fcTouchStartX;
-        const dy = e.changedTouches[0].clientY - fcTouchStartY;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          if (dx < 0) navigateFlashcard(1);
-          else navigateFlashcard(-1);
+      function navigateFlashcard(step) {
+        const next = fcIndex + step;
+        if (next >= fcDeck.length) {
+          showFlashcardSummary();
+          return;
         }
-      }, { passive: true });
-    })();
+        if (next >= 0) {
+          fcIndex = next;
+          renderFlashcard();
+        }
+      }
 
-    // Boot
-    (async function init() {
-      initTagUI();
-      await openDB();
-      await loadAllMistakes();
+      function shuffleFlashcards() {
+        for (let i = fcDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+        }
+        fcIndex = 0;
+        renderFlashcard();
+      }
+
+      // --- Fullscreen Image Zoom ---
+      function openZoomOverlay(src) {
+        if (!src || !isSafeImageDataUrl(src)) return;
+        $('fcZoomImg').src = src;
+        $('fcZoomOverlay').classList.remove('hidden');
+      }
+
+      function closeZoomOverlay() {
+        $('fcZoomOverlay').classList.add('hidden');
+        $('fcZoomImg').src = '';
+      }
+
+      // --- Event Wiring ---
+      function wireEvents() {
+        $('toggleLogBtn').addEventListener('click', toggleFormPanel);
+        $('closeFormBtn').addEventListener('click', closeFormPanel);
+        $('cancelEditBtn').addEventListener('click', closeFormPanel);
+        $('mistakeForm').addEventListener('submit', saveMistake);
+
+        $('toggleAnalyticsBtn').addEventListener('click', toggleAnalyticsPanel);
+        $('closeAnalyticsBtn').addEventListener('click', toggleAnalyticsPanel);
+
+        $('startDueFlashcardBtn').addEventListener('click', () => openFlashcardMode('due'));
+        $('drillFilteredBtn').addEventListener('click', () => openFlashcardMode('filtered'));
+
+        $('exportBtn').addEventListener('click', exportBackup);
+        $('backupBannerBtn').addEventListener('click', exportBackup);
+        $('dismissBackupBtn').addEventListener('click', () => {
+          backupBannerDismissed = true;
+          $('backupBanner').classList.add('hidden');
+        });
+
+        $('importTriggerBtn').addEventListener('click', () => $('importFile').click());
+        $('importFile').addEventListener('change', importBackup);
+
+        // SW Update Banner actions
+        $('swReloadBtn').addEventListener('click', () => {
+          if (waitingWorker) {
+            waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+          } else {
+            window.location.reload();
+          }
+        });
+        $('swDismissBtn').addEventListener('click', () => $('swUpdateBanner').classList.add('hidden'));
+
+        // Photo Upload & Paste Target selection
+        $('qUploadBox').addEventListener('click', () => setPasteTarget('question'));
+        $('sUploadBox').addEventListener('click', () => setPasteTarget('solution'));
+        $('questionPhotoInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) applyPhotoFile(file, 'question');
+          else removePhoto('question', true);
+        });
+        $('solutionPhotoInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) applyPhotoFile(file, 'solution');
+          else removePhoto('solution', true);
+        });
+        $('removeQPhotoBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          removePhoto('question');
+        });
+        $('removeSPhotoBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          removePhoto('solution');
+        });
+
+        // Clipboard Paste
+        document.addEventListener('paste', async (e) => {
+          if ($('formPanel').classList.contains('hidden')) return;
+          const items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          for (const item of items) {
+            if (item.type && item.type.startsWith('image/')) {
+              e.preventDefault();
+              const file = item.getAsFile();
+              if (!file) return;
+              const target = activePasteTarget;
+              await applyPhotoFile(file, target);
+              showToast(
+                target === 'question'
+                  ? 'Pasted screenshot into Question Photo!'
+                  : 'Pasted screenshot into Solution Photo!'
+              );
+              if (target === 'question' && !pendingSolutionDataUrl) {
+                setPasteTarget('solution');
+              }
+              return;
+            }
+          }
+        });
+
+        // Debounced Search + Filters
+        $('searchInput').addEventListener('input', () => {
+          clearTimeout(searchDebounceTimer);
+          searchDebounceTimer = setTimeout(renderMistakes, 180);
+        });
+        $('filterSubject').addEventListener('change', renderMistakes);
+        $('filterSource').addEventListener('change', renderMistakes);
+        $('filterTag').addEventListener('change', renderMistakes);
+        $('filterStatus').addEventListener('change', renderMistakes);
+        $('resetFiltersBtn').addEventListener('click', resetFilters);
+
+        // Delegated Click Handler on Mistake Cards Grid
+        $('cardsGrid').addEventListener('click', (e) => {
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+          const cardEl = actionEl.closest('.mistake-card');
+          if (!cardEl) return;
+
+          const rawId = cardEl.dataset.id;
+          const item = allMistakes.find((m) => String(m.id) === rawId);
+          if (!item) return;
+
+          const action = actionEl.dataset.action;
+          if (action === 'zoom-question') openZoomOverlay(item.image);
+          else if (action === 'zoom-solution') openZoomOverlay(item.solutionImage);
+          else if (action === 'quick-gotit') rateMistake(item.id, true);
+          else if (action === 'edit') startEditMistake(item.id);
+          else if (action === 'delete') requestDeleteMistake(item.id);
+        });
+
+        // Flashcard Controls
+        $('fcShuffleBtn').addEventListener('click', shuffleFlashcards);
+        $('fcCloseBtn').addEventListener('click', closeFlashcardMode);
+        $('fcRevealPrompt').addEventListener('click', revealFlashcard);
+        $('fcMissedBtn').addEventListener('click', () => rateCurrentFlashcard(false));
+        $('fcGotItBtn').addEventListener('click', () => rateCurrentFlashcard(true));
+        $('fcPrevBtn').addEventListener('click', () => navigateFlashcard(-1));
+        $('fcNextBtn').addEventListener('click', () => navigateFlashcard(1));
+        $('fcRedrillBtn').addEventListener('click', redrillMissed);
+        $('fcRestartBtn').addEventListener('click', restartFlashcardDeck);
+        $('fcDoneBtn').addEventListener('click', closeFlashcardMode);
+        $('fcQuestionWrap').addEventListener('click', () => openZoomOverlay($('fcQuestionImg').src));
+        $('fcSolutionImg').addEventListener('click', () => openZoomOverlay($('fcSolutionImg').src));
+        $('fcZoomOverlay').addEventListener('click', closeZoomOverlay);
+
+        // Global Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+          const zoomEl = $('fcZoomOverlay');
+          const modalEl = $('flashcardModal');
+          const summaryVisible = !$('fcSummaryView').classList.contains('hidden');
+
+          if (e.key === 'Escape') {
+            if (!zoomEl.classList.contains('hidden')) {
+              closeZoomOverlay();
+              return;
+            }
+            if (!modalEl.classList.contains('hidden')) {
+              closeFlashcardMode();
+              return;
+            }
+          }
+
+          if (modalEl.classList.contains('hidden') || !zoomEl.classList.contains('hidden') || summaryVisible) {
+            return;
+          }
+
+          if (e.key === ' ' && !fcRevealed) {
+            e.preventDefault();
+            revealFlashcard();
+          } else if (e.key === 'ArrowRight') {
+            navigateFlashcard(1);
+          } else if (e.key === 'ArrowLeft') {
+            navigateFlashcard(-1);
+          } else if (fcRevealed && (e.key === '1' || e.key.toLowerCase() === 'm')) {
+            rateCurrentFlashcard(false);
+          } else if (fcRevealed && (e.key === '2' || e.key.toLowerCase() === 'g')) {
+            rateCurrentFlashcard(true);
+          }
+        });
+
+        // Mobile Touch Swipe Gestures for Flashcard Mode
+        const surface = $('fcCardSurface');
+        surface.addEventListener(
+          'touchstart',
+          (e) => {
+            if (e.touches.length !== 1) return;
+            fcTouchStartX = e.touches[0].clientX;
+            fcTouchStartY = e.touches[0].clientY;
+          },
+          { passive: true }
+        );
+        surface.addEventListener(
+          'touchend',
+          (e) => {
+            if (!e.changedTouches.length) return;
+            const dx = e.changedTouches[0].clientX - fcTouchStartX;
+            const dy = e.changedTouches[0].clientY - fcTouchStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              if (dx < 0) navigateFlashcard(1);
+              else navigateFlashcard(-1);
+            }
+          },
+          { passive: true }
+        );
+
+        // Commit any pending soft-delete if user closes or leaves tab
+        window.addEventListener('pagehide', commitPendingDelete);
+      }
+
+      // Handle PWA App Shortcuts (?action=log or ?action=flashcards)
+      function handleStartupShortcut() {
+        const params = new URLSearchParams(window.location.search);
+        const action = params.get('action');
+        if (!action) return;
+
+        if (action === 'log') {
+          openFormPanel();
+        } else if (action === 'flashcards') {
+          if (allMistakes.length > 0) openFlashcardMode('due');
+          else showToast('Log at least one mistake to start Flashcards!');
+        }
+
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch {}
+      }
+
+      // Boot
+      (async function init() {
+        initTagUI();
+        wireEvents();
+        registerServiceWorker();
+        await initStorageHealth();
+        try {
+          await openDB();
+          await loadAllMistakes();
+          handleStartupShortcut();
+        } catch (err) {
+          handleTxError(err, 'Failed to open local Mistake Notebook database.');
+        }
+      })();
     })();
   </script>
 </body>

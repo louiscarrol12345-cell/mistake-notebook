@@ -1,16 +1,24 @@
-const CACHE_NAME = 'mistake-notebook-v4';
+const CACHE_NAME = 'mistake-notebook-v5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
-  self.skipWaiting();
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -37,7 +45,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('/') ||
     url.pathname.endsWith('/index.html');
 
-  // Network-first for index.html so GitHub Pages updates appear immediately when online
+  // Network-first for HTML so new GitHub Pages commits arrive immediately when online
   if (isHtmlRequest) {
     event.respondWith(
       fetch(event.request)
@@ -49,13 +57,13 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() =>
-          caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
+          caches.match('./index.html').then((cached) => cached || caches.match(event.request))
         )
     );
     return;
   }
 
-  // Stale-while-revalidate for static assets (manifest, icon)
+  // Stale-while-revalidate for static assets (manifest, icons)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

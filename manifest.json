@@ -1,19 +1,65 @@
 {
+  "id": "./",
   "name": "Mistake Notebook PWA",
   "short_name": "Mistakes",
-  "description": "Offline-first Mistake Notebook with Flashcard Review Mode, Clipboard Paste, and Active Recall.",
+  "description": "Offline-first Mistake Notebook with Leitner Spaced Repetition, Analytics, and Active Recall Flashcards.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0d0f14",
   "theme_color": "#0d0f14",
-  "orientation": "portrait-primary",
   "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Log Mistake",
+      "short_name": "Log",
+      "description": "Quickly log a new mistake or concept trap",
+      "url": "./index.html?action=log",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Due Flashcards",
+      "short_name": "Review",
+      "description": "Start today's spaced-repetition flashcard deck",
+      "url": "./index.html?action=flashcards",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
